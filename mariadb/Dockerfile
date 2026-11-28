@@ -1,3 +1,4 @@
-FROM clover/mariadb:latest
+FROM scheerdock/mariadb:latest
+
 
 EXPOSE 3306
