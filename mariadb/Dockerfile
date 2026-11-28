@@ -1,3 +1,3 @@
-FROM yobasystems/alpine-mariadb:latest
+FROM clover/mariadb:latest
 
 EXPOSE 3306
