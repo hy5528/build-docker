@@ -1,4 +1,4 @@
-FROM scheerdock/mariadb:latest
+FROM acuparse/mariadb:latest
 
 
 EXPOSE 3306
