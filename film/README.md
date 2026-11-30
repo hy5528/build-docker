@@ -14,7 +14,7 @@
 services:
   nginx:
     container_name: film_nginx
-    image: ghcr.nju.edu.cn/hy5528/nginx:alpine
+    image: ghcr.io/hy5528/nginx:alpine
     restart: always
     ports:
       - 3600:80
@@ -28,7 +28,7 @@ services:
       - film
 
   film:
-    image: ghcr.nju.edu.cn/hy5528/film66:latest
+    image: ghcr.io/hy5528/film66:latest
     container_name: film_api
     restart: always
     environment:
@@ -59,6 +59,8 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: FilmSite
+    volumes:
+      - /opt/film/data/mysql:/var/lib/mysql
     networks:
       - film-network
     command: [
