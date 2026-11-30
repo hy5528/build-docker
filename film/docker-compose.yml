@@ -46,6 +46,8 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: FilmSite
+    volumes:
+      - /opt/film/data/mysql:/var/lib/mysql
     networks:
       - film-network
     command: [
