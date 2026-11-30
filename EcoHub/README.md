@@ -114,7 +114,17 @@ services:
      - ./data/mysql:/var/lib/mysql
    networks:
      - Eco-network
-   
+   healthcheck:
+     test:
+       [
+         "CMD-SHELL",
+         "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent",
+       ]
+     interval: 10s
+     timeout: 5s
+     retries: 10
+     start_period: 30s
+
  redis:
    container_name: Eco-redis
    image: ghcr.nju.edu.cn/hy5528/redis:alpine
@@ -126,7 +136,13 @@ services:
      - ./data/redis:/data
    networks:
      - Eco-network
-   
+   healthcheck:
+     test: ["CMD-SHELL", "redis-cli -a $${REDIS_PASSWORD} ping | grep PONG"]
+     interval: 10s
+     timeout: 5s
+     retries: 10
+     start_period: 10s
+
  ecohub:
    container_name: Eco-hub
    image: ghcr.nju.edu.cn/hy5528/ecohub-arm32:latest
@@ -157,8 +173,17 @@ services:
    extra_hosts:
      - "host.docker.internal:host-gateway"
    depends_on:
-     - mysql
-     - redis
+     mysql:
+       condition: service_healthy
+     redis:
+       condition: service_healthy
+   healthcheck:
+     test:
+       ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080/api/config/basic"]
+     interval: 10s
+     timeout: 5s
+     retries: 5
+     start_period: 30s
 
 networks:
  Eco-network:
