@@ -1,80 +1,84 @@
-# 阶段 1: 基础镜像
 FROM --platform=$BUILDPLATFORM node:22-alpine AS base
 
-# 阶段 2: 安装依赖
+# Install dependencies only when needed
 FROM base AS deps
-# Alpine 需要 libc6-compat 以兼容某些原生 Node 模块（如 sharp）
+# Check https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine to understand why libc6-compat might be needed.
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
-# 复制依赖文件
+# Install dependencies based on the preferred package manager
 COPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* .npmrc* ./
-
-# 根据锁文件类型安装依赖
 RUN \
-  if [ -f yarn.lock ]; then \
-    yarn --frozen-lockfile; \
-  elif [ -f package-lock.json ]; then \
-    npm ci; \
-  elif [ -f pnpm-lock.yaml ]; then \
-    corepack enable pnpm && pnpm i --frozen-lockfile; \
-  else \
-    echo "Lockfile not found." && exit 1; \
+  if [ -f yarn.lock ]; then yarn --frozen-lockfile; \
+  elif [ -f package-lock.json ]; then npm ci; \
+  elif [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm i --frozen-lockfile; \
+  else echo "Lockfile not found." && exit 1; \
   fi
 
-# 阶段 3: 构建应用
+
+# Rebuild the source code only when needed
 FROM base AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# 禁用 Next.js 遥测（可选，建议在生产构建中禁用）
-ENV NEXT_TELEMETRY_DISABLED 1
+# Next.js collects completely anonymous telemetry data about general usage.
+# Learn more here: https://nextjs.org/telemetry
+# Uncomment the following line in case you want to disable telemetry during the build.
+# ENV NEXT_TELEMETRY_DISABLED 1
 
-# 执行构建
-# 注意：确保 next.config.js 中设置了 output: 'standalone'
-RUN \
+# Debug: Show build environment
+RUN echo "=== Build Environment ===" && \
+  pwd && \
+  echo "=== Files in /app ===" && \
+  ls -la && \
+  echo "=== Lockfiles ===" && \
+  ls -la | grep -E "lock|yarn" || echo "No lockfiles" && \
+  echo "=== Node version ===" && \
+  node --version && \
+  echo "=== NPM version ===" && \
+  npm --version
+
+# Build Next.js application
+RUN set -ex && \
   if [ -f yarn.lock ]; then \
-    yarn run build; \
+    echo "Building with Yarn..." && yarn run build 2>&1; \
   elif [ -f package-lock.json ]; then \
-    npm run build; \
+    echo "Building with NPM..." && npm run build 2>&1; \
   elif [ -f pnpm-lock.yaml ]; then \
-    corepack enable pnpm && pnpm run build; \
+    echo "Building with PNPM..." && corepack enable pnpm && pnpm run build 2>&1; \
   else \
-    echo "Lockfile not found." && exit 1; \
+    echo "ERROR: Lockfile not found." && exit 1; \
   fi
 
-# 阶段 4: 生产运行
+# Production image, copy all the files and run next
 FROM base AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
-ENV NEXT_TELEMETRY_DISABLED 1
+# Uncomment the following line in case you want to disable telemetry during runtime.
+# ENV NEXT_TELEMETRY_DISABLED 1
 
-# 创建非 root 用户
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
-# 复制公共静态资源
 COPY --from=builder /app/public ./public
 
-# 复制 standalone 输出和静态资源
-# .next/standalone 包含服务器运行所需的最小文件集
+# Set the correct permission for prerender cache
+RUN mkdir .next
+RUN chown nextjs:nodejs .next
+
+# Automatically leverage output traces to reduce image size
+# https://nextjs.org/docs/advanced-features/output-file-tracing
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-
-# 确保 .next 目录存在且权限正确（针对 ISR 等需要写入的场景）
-RUN mkdir -p .next && chown nextjs:nodejs .next
 
 USER nextjs
 
 EXPOSE 3000
 
 ENV PORT=3000
+# Bind the standalone server to all container interfaces.
 ENV HOSTNAME="0.0.0.0"
-
-# 添加健康检查
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD node -e "require('http').get('http://localhost:3000/', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})" || exit 1
 
 CMD ["node", "server.js"]
