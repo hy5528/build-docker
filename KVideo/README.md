@@ -1,6 +1,8 @@
 # kvideo
 - 现代化视频聚合播放平台
 - http://你的IP:3050
+- 内存过量提交功能处于未开启的状态: 编辑系统内核配置文件nano /etc/sysctl.conf，在文件末尾新增一行配置：
+ vm.overcommit_memory = 1
 
 kvrocks储存
 ```text
