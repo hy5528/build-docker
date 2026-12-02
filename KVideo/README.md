@@ -69,7 +69,7 @@ services:
     image: ghcr.nju.edu.cn/hy5528/redis:alpine
     container_name: kvideo-redis
     restart: always
-    command: redis-server --save 60 1 --loglevel warning
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru --appendonly yes
     volumes:
       - ./data:/data
     networks:
