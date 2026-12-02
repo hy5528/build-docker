@@ -2,7 +2,7 @@
      {
     "id": "ruyi",
     "name": "如意资源",
-    "baseUrl": "http://api.ffzyapi.com/api.php/provide/vod/from/ffm3u8",
+    "baseUrl": "http://api.ffzyapi.com/api.php/provide/vod",
     "group": "normal",
     "priority": 2
   },
@@ -23,7 +23,7 @@
   {
     "id": "lezi",
     "name": "量子资源",
-    "baseUrl": "https://lzzyapi.com/api.php/provide/vod/from/lzm3u8",
+    "baseUrl": "https://lzzyapi.com/api.php/provide/vod",
     "group": "normal",
     "priority": 3
   },
@@ -38,7 +38,7 @@
    {
         "id": "feifanapi",
         "name": "非凡资源",
-        "baseUrl": "http://api.ffzyapi.com/api.php/provide/vod/from/ffm3u8",
+        "baseUrl": "http://api.ffzyapi.com/api.php/provide/vod",
         "group": "normal",
         "enabled": true,
         "priority": 25
