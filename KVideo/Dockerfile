@@ -1,4 +1,5 @@
 FROM --platform=$BUILDPLATFORM node:22-alpine AS base
+RUN corepack enable && corepack prepare pnpm@latest --activate
 
 # Install dependencies only when needed
 FROM base AS deps
