@@ -53,18 +53,6 @@ sudo nano /etc/docker/daemon.json
 
 重启 Docker 服务：
 sudo systemctl restart docker
-更改docker 存储目录
-
-sudo nano /lib/systemd/system/docker.service
-
-ExecStart=/usr/bin/dockerd --data-root /mnt/mmcblk1p5/docker
-
-/mnt/mmcblk1p1/docker
-
-重启 Docker 服务：
-sudo systemctl restart docker
-
-
 
 验证Docker是否使用新的存储目录：
 
@@ -76,9 +64,6 @@ docker system prune -a --volumes
 
 # 查看磁盘使用情况
 docker system df
-
-
---graph=/mnt/mmcblk1p5/docker
 
 3、修改mac及识别1G内存
 root@hi3798mv200:~# nano /etc/bootargs_input.txt
