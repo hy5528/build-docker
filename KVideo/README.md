@@ -15,6 +15,7 @@ services:
       - USERNAME=admin
       - PASSWORD=ww123456
       - AUTH_SECRET=6014ac793e43b59f8b16d77bd8c26419
+      - SUBSCRIPTION_SOURCES='https://gh-proxy.org/https://github.com/hy5528/build-docker/blob/main/KVideo/config.json'
       - NEXT_PUBLIC_STORAGE_TYPE=kvrocks
       - KVROCKS_URL=redis://moontv-kvrocks:6666
     networks:
@@ -52,6 +53,7 @@ services:
       - USERNAME=admin
       - PASSWORD=ww123456
       - AUTH_SECRET=6014ac793e43b59f8b16d77bd8c26419
+      - SUBSCRIPTION_SOURCES='https://gh-proxy.org/https://github.com/hy5528/build-docker/blob/main/KVideo/config.json'
       - NEXT_PUBLIC_STORAGE_TYPE=redis
       - REDIS_URL=redis://kvideo-redis:6379
     networks:
