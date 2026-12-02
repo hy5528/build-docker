@@ -1,11 +1,77 @@
 # kvideo
 - 现代化视频聚合播放平台
 - http://你的IP:3050
+
+kvrocks储存
 ```text
-docker run -d \
-  --name kvideo \
-  --restart=always \
-  -p 3050:3000 \
-  ghcr.nju.edu.cn/hy5528/kvideo66:latest
+services:
+  kvideo:
+    image: ghcr.nju.edu.cn/hy5528/kvideo66:latest
+    container_name: kvideo
+    restart: always
+    ports:
+      - '3050:3000'
+    environment:
+      - USERNAME=admin
+      - PASSWORD=ww123456
+      - AUTH_SECRET=6014ac793e43b59f8b16d77bd8c26419
+      - NEXT_PUBLIC_STORAGE_TYPE=kvrocks
+      - KVROCKS_URL=redis://moontv-kvrocks:6666
+    networks:
+      - kvideo-network
+    depends_on:
+      - kvideo-kvrocks
+
+  kvideo-kvrocks:
+    image: apache/kvrocks
+    container_name: kvideo-kvrocks
+    restart: always
+    volumes:
+      - kvrocks-data:/var/lib/kvrocks
+    networks:
+      - kvideo-network
+
+networks:
+  kvideo-network:
+    driver: bridge
+
+volumes:
+  kvrocks-data:
 
 ```
+redis储存
+```text
+services:
+  kvideo:
+    image: ghcr.nju.edu.cn/hy5528/kvideo66:latest
+    container_name: kvideo
+    restart: always
+    ports:
+      - '3000:3000'
+    environment:
+      - USERNAME=admin
+      - PASSWORD=ww123456
+      - AUTH_SECRET=6014ac793e43b59f8b16d77bd8c26419
+      - NEXT_PUBLIC_STORAGE_TYPE=redis
+      - REDIS_URL=redis://moontv-redis:6379
+    networks:
+      - kvideo-network
+    depends_on:
+      - kvideo-redis
+
+  kvideo-redis:
+    image: ghcr.nju.edu.cn/hy5528/redis:alpine
+    container_name: kvideo-redis
+    restart: always
+    command: redis-server --save 60 1 --loglevel warning
+    volumes:
+      - ./data:/data
+    networks:
+      - kvideo-network
+
+networks:
+  kvideo-network:
+    driver: bridge
+
+```
+
