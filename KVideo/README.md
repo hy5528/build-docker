@@ -47,7 +47,7 @@ services:
     container_name: kvideo
     restart: always
     ports:
-      - '3000:3000'
+      - '3050:3000'
     environment:
       - USERNAME=admin
       - PASSWORD=ww123456
