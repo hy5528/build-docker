@@ -53,7 +53,7 @@ services:
       - PASSWORD=ww123456
       - AUTH_SECRET=6014ac793e43b59f8b16d77bd8c26419
       - NEXT_PUBLIC_STORAGE_TYPE=redis
-      - REDIS_URL=redis://moontv-redis:6379
+      - REDIS_URL=redis://kvideo-redis:6379
     networks:
       - kvideo-network
     depends_on:
