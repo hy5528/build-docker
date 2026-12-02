@@ -17,6 +17,18 @@ apt-get update
 
 2、一键安装 docker 程序的脚本
 install-docker.sh
+停止 Docker 服务
+
+sudo systemctl stop docker.socket
+sudo systemctl stop docker
+
+使用 systemctl 查看服务状态
+sudo systemctl status docker
+
+sudo mkdir -p /mnt/udisk/docker-data
+
+
+sudo rsync -av /var/lib/docker/ /mnt/udisk/docker-data/
 
 sudo nano /etc/docker/daemon.json
 
