@@ -52,12 +52,12 @@ jobs:
             type=raw,value=latest
       - name: Clone Overleaf Gitlab Repo
         run: |
-          git clone https://github.com/huangjibbing/kvideo-cloud.git app
+          git clone https://github.com/xiaotian-zz/KVideo.git app
 
       - name: "Copy userpatches to build folder"
         shell: bash
         run: |
-          rsync -av kvideo-cloud/. ./app  
+          rsync -av kvideo/. ./app  
           
       - name: 构建并推送 Docker 镜像
         uses: docker/build-push-action@v7
