@@ -65,6 +65,9 @@ services:
     volumes:
       - ./data:/data
 
+volumes:
+  kvrocks-data:
+
 
 
 ```
