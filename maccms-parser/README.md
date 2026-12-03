@@ -32,19 +32,20 @@ arm/v7
 ```text
 services:
   maccms_parser:
-    image: ghcr.nju.edu.cn/hy5528/maccms-parserarm32:latest
+    image: ghcr.nju.edu.cn/hy5528/maccms-parserarm32:lates
     container_name: maccms_parser
     ports:
       - "5900:5000"
     volumes:
       - ./data:/app/data
     restart: unless-stopped
-    healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:5000/api/health" ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 40s
+    # 資源限制 - 針對小型雲端伺服器 (0.5 CPU + 512MB RAM)
+    deploy:
+      resources:
+        limits:
+          memory: 450M
+        reservations:
+          memory: 200M
     # 環境變量
     environment:
       - PYTHONUNBUFFERED=1
