@@ -49,37 +49,29 @@ redis储存
 ```text
 services:
   kvideo:
-    image: ghcr.nju.edu.cn/hy5528/kvideo66:latest
+    image: ghcr.io/hy5528/kvideo66:latest
     container_name: kvideo
     restart: always
     ports:
       - '3050:3000'
     environment:
-      - USERNAME=admin
-      - PASSWORD=ww123456
+      - ADMIN_USERNAME=admin
+      - ADMIN_PASSWORD=ww123456
       - AUTH_SECRET=6014ac793e43b59f8b16d77bd8c26419
-      - SUBSCRIPTION_SOURCES='https://gh-proxy.org/https://github.com/hy5528/build-docker/blob/main/KVideo/config.json'
       - NEXT_PUBLIC_STORAGE_TYPE=redis
       - REDIS_URL=redis://kvideo-redis:6379
       - ALLOW_REGISTRATION=${ALLOW_REGISTRATION:-true}
-    networks:
-      - kvideo-network
     depends_on:
       - kvideo-redis
 
+  # 所有账户、视频源、收藏/历史等数据都在 data 卷中。
   kvideo-redis:
     image: ghcr.nju.edu.cn/hy5528/redis:alpine
     container_name: kvideo-redis
     restart: always
-    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru --appendonly yes
+    command: redis-server --save 60 1 --loglevel warning
     volumes:
       - ./data:/data
-    networks:
-      - kvideo-network
-
-networks:
-  kvideo-network:
-    driver: bridge
 
 ```
 
