@@ -13,7 +13,7 @@ services:
     volumes:
       - ./data:/app/data
     restart: unless-stopped
-    # 資源限制 - 針對小型雲端伺服器 (0.5 CPU + 512MB RAM)
+    # 資源限制 - 針對小型雲端伺服器 
     deploy:
       resources:
         limits:
