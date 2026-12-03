@@ -35,6 +35,9 @@ services:
     volumes:
       - kvrocks-data:/var/lib/kvrocks
 
+volumes:
+  kvrocks-data:
+
 ```
 redis储存
 ```text
@@ -65,8 +68,7 @@ services:
     volumes:
       - ./data:/data
 
-volumes:
-  kvrocks-data:
+
 
 
 
