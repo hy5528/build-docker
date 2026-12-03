@@ -22,6 +22,7 @@ services:
       - SUBSCRIPTION_SOURCES='https://gh-proxy.org/https://github.com/hy5528/build-docker/blob/main/KVideo/config.json'
       - NEXT_PUBLIC_STORAGE_TYPE=kvrocks
       - KVROCKS_URL=redis://moontv-kvrocks:6666
+      - ALLOW_REGISTRATION=${ALLOW_REGISTRATION:-true}
     networks:
       - kvideo-network
     depends_on:
@@ -60,6 +61,7 @@ services:
       - SUBSCRIPTION_SOURCES='https://gh-proxy.org/https://github.com/hy5528/build-docker/blob/main/KVideo/config.json'
       - NEXT_PUBLIC_STORAGE_TYPE=redis
       - REDIS_URL=redis://kvideo-redis:6379
+      - ALLOW_REGISTRATION=${ALLOW_REGISTRATION:-true}
     networks:
       - kvideo-network
     depends_on:
