@@ -10,39 +10,33 @@ kvrocks储存
 ```text
 services:
   kvideo:
-    image: ghcr.nju.edu.cn/hy5528/kvideo66:latest
+    image: fuxiaotian/kvideo:latest
+    build: .
     container_name: kvideo
-    restart: always
+    restart: unless-stopped
+    labels:
+      - 'com.centurylinklabs.watchtower.enable=true'
     ports:
-      - '3050:3000'
+      - '3001:3000'
     environment:
-      - USERNAME=admin
-      - PASSWORD=ww123456
-      - AUTH_SECRET=6014ac793e43b59f8b16d77bd8c26419
+      - ADMIN_USERNAME=admin
+      - ADMIN_PASSWORD=ww123456
+      - AUTH_SECRET=8016ac793e43b59f8b16d77bd8c26659
       - SUBSCRIPTION_SOURCES='https://gh-proxy.org/https://github.com/hy5528/build-docker/blob/main/KVideo/config.json'
-      - NEXT_PUBLIC_STORAGE_TYPE=kvrocks
-      - KVROCKS_URL=redis://moontv-kvrocks:6666
+      - KVROCKS_URL=redis://kvideo-kvrocks:6666
       - ALLOW_REGISTRATION=${ALLOW_REGISTRATION:-true}
-    networks:
-      - kvideo-network
     depends_on:
       - kvideo-kvrocks
 
+  # 所有账户、视频源、收藏/历史等数据都在 kvrocks-data 卷中。
   kvideo-kvrocks:
     image: apache/kvrocks
     container_name: kvideo-kvrocks
-    restart: always
+    restart: unless-stopped
+    ports:
+      - '6666:6666'
     volumes:
       - kvrocks-data:/var/lib/kvrocks
-    networks:
-      - kvideo-network
-
-networks:
-  kvideo-network:
-    driver: bridge
-
-volumes:
-  kvrocks-data:
 
 ```
 redis储存
