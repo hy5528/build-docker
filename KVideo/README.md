@@ -10,14 +10,11 @@ kvrocks储存
 ```text
 services:
   kvideo:
-    image: fuxiaotian/kvideo:latest
-    build: .
+    image: ghcr.io/hy5528/kvideo66:latest
     container_name: kvideo
-    restart: unless-stopped
-    labels:
-      - 'com.centurylinklabs.watchtower.enable=true'
+    restart: always
     ports:
-      - '3001:3000'
+      - '3050:3000'
     environment:
       - ADMIN_USERNAME=admin
       - ADMIN_PASSWORD=ww123456
