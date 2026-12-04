@@ -1,54 +1,72 @@
-# -----------------------------------------------------------------------------
-# This Dockerfile.bun is specifically configured for projects using Bun
-# For npm/pnpm or yarn, refer to the Dockerfile instead
-# -----------------------------------------------------------------------------
+# ---- 第 1 阶段：安装依赖 ----
+FROM --platform=$BUILDPLATFORM node:22-alpine AS deps
 
-# Use Bun's official image
-FROM oven/bun:1 AS base
+
+# 启用 corepack 并激活 pnpm（Node20 默认提供 corepack）
+RUN corepack enable && corepack prepare pnpm@latest --activate
 
 WORKDIR /app
 
-# Install dependencies with bun
-FROM base AS deps
-COPY package.json bun.lock* ./
-RUN bun install --no-save --frozen-lockfile
 
-# Rebuild the source code only when needed
-FROM base AS builder
+# 仅复制依赖清单，提高构建缓存利用率
+COPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* .npmrc* ./
+
+# 清理任何潜在的缓存并安装所有依赖（包括可选的原生模块）
+RUN npm install 
+
+# ---- 第 2 阶段：构建项目 ----
+FROM --platform=$BUILDPLATFORM node:22-alpine AS builder
+# 安装构建工具以编译原生模块
+RUN apk add --no-cache python3 make g++
+
 WORKDIR /app
+
+# 复制package files先，确保依赖版本一致
+COPY package.json package-lock.json* ./
+# 复制依赖
 COPY --from=deps /app/node_modules ./node_modules
+
+# 复制全部源代码
 COPY . .
 
-# Next.js collects completely anonymous telemetry data about general usage.
-# Learn more here: https://nextjs.org/telemetry
-# Uncomment the following line in case you want to disable telemetry during the build.
-# ENV NEXT_TELEMETRY_DISABLED=1
 
-RUN bun run build
+RUN npm run build
 
-# Production image, copy all the files and run next
-FROM base AS runner
+# ---- 第 3 阶段：生成运行时镜像 ----
+FROM node:22-alpine AS runner
+
+# 安装 CA 证书以支持 HTTPS 请求
+RUN apk add --no-cache ca-certificates \
+    && rm -rf /var/cache/apk/* \
+    && rm -rf /tmp/*
+
+# 创建非 root 用户
+RUN addgroup -g 1001 -S nodejs && adduser -u 1001 -S nextjs -G nodejs
+
 WORKDIR /app
 
-# Uncomment the following line in case you want to disable telemetry during runtime.
-# ENV NEXT_TELEMETRY_DISABLED=1
-
+# 创建视频缓存目录并设置权限
 ENV NODE_ENV=production \
     PORT=3000 \
-    HOSTNAME="0.0.0.0"
+    HOSTNAME="0.0.0.0" \
+    DATA_DIR="/app/data"
 
-RUN groupadd --system --gid 1001 nodejs && \
-    useradd --system --uid 1001 --no-log-init -g nodejs nextjs
+RUN mkdir -p /app/data && chown -R nextjs:nodejs /app/data
+ENV DOCKER_BUILD=true
+# Puppeteer 配置：使用系统安装的 Chromium（已禁用）
+# ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
+# ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
 
-COPY --from=builder --chown=nextjs:nodejs /app/public ./public
+COPY --from=builder /app/public ./public
 
 # Automatically leverage output traces to reduce image size
 # https://nextjs.org/docs/advanced-features/output-file-tracing
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
+# 切换到非特权用户
 USER nextjs
 
 EXPOSE 3000
 
-CMD ["bun", "server.js"]
+CMD ["node", "server.js"]
