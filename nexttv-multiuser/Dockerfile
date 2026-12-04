@@ -31,27 +31,16 @@ COPY . .
 # Define the external constants URL as a build argument
 ARG EXTERNAL_CONSTANTS_URL="https://alist.xiaohanys.top/d/cloudflare/constants.js"
 
-# Download constants.js using Node.js script or curl
-# Here we use a small Node.js script to mimic the previous Bun logic for consistency
-RUN node -e " \
-    const url = process.env.EXTERNAL_CONSTANTS_URL; \
-    const https = require('https'); \
-    const fs = require('fs'); \
-    const file = fs.createWriteStream('/app/lib/constants.js'); \
-    https.get(url, (response) => { \
-        if (response.statusCode !== 200) { \
-            throw new Error('Failed to download constants.js: ' + response.statusCode); \
-        } \
-        response.pipe(file); \
-        file.on('finish', () => { \
-            file.close(); \
-            console.log('constants.js downloaded successfully'); \
-        }); \
-    }).on('error', (err) => { \
-        fs.unlink('/app/lib/constants.js', () => {}); \
-        throw err; \
-    }); \
-"
+# Fix: Use curl to download file. 
+# -L: Follow redirects (critical for fixing the previous error)
+# -f: Fail silently on server errors (returns non-zero exit code)
+# -s: Silent mode
+# -o: Output to specific file
+# mkdir -p: Ensure directory exists before writing
+RUN mkdir -p /app/lib && \
+    curl -L -f -s -o /app/lib/constants.js "${EXTERNAL_CONSTANTS_URL}" && \
+    # Verify the content to ensure it's the correct file
+    grep -q "DEFAULT_VIDEO_SOURCES" /app/lib/constants.js || (echo "Error: Downloaded constants.js is invalid" && exit 1)
 
 # Next.js collects completely anonymous telemetry data about general usage.
 # Uncomment the following line in case you want to disable telemetry during the build.
