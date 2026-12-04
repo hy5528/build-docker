@@ -28,23 +28,6 @@ COPY --from=deps /app/node_modules ./node_modules
 # 复制全部源代码
 COPY . .
 
-# Define the external constants URL as a build argument
-ARG EXTERNAL_CONSTANTS_URL="https://alist.xiaohanys.top/d/cloudflare/constants.js"
-
-# Fix: Use curl to download file. 
-# -L: Follow redirects (critical for fixing the previous error)
-# -f: Fail silently on server errors (returns non-zero exit code)
-# -s: Silent mode
-# -o: Output to specific file
-# mkdir -p: Ensure directory exists before writing
-RUN mkdir -p /app/lib && \
-    curl -L -f -s -o /app/lib/constants.js "${EXTERNAL_CONSTANTS_URL}" && \
-    # Verify the content to ensure it's the correct file
-    grep -q "DEFAULT_VIDEO_SOURCES" /app/lib/constants.js || (echo "Error: Downloaded constants.js is invalid" && exit 1)
-
-# Next.js collects completely anonymous telemetry data about general usage.
-# Uncomment the following line in case you want to disable telemetry during the build.
-# ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN npm run build
 
