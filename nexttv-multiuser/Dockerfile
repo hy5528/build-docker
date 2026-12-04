@@ -28,10 +28,35 @@ COPY --from=deps /app/node_modules ./node_modules
 # 复制全部源代码
 COPY . .
 
-# 在构建阶段设置 DOCKER_BUILD，启用 standalone 输出
-ENV DOCKER_BUILD=true
+# Define the external constants URL as a build argument
+ARG EXTERNAL_CONSTANTS_URL="https://alist.xiaohanys.top/d/cloudflare/constants.js"
 
-# 生成生产构建
+# Download constants.js using Node.js script or curl
+# Here we use a small Node.js script to mimic the previous Bun logic for consistency
+RUN node -e " \
+    const url = process.env.EXTERNAL_CONSTANTS_URL; \
+    const https = require('https'); \
+    const fs = require('fs'); \
+    const file = fs.createWriteStream('/app/lib/constants.js'); \
+    https.get(url, (response) => { \
+        if (response.statusCode !== 200) { \
+            throw new Error('Failed to download constants.js: ' + response.statusCode); \
+        } \
+        response.pipe(file); \
+        file.on('finish', () => { \
+            file.close(); \
+            console.log('constants.js downloaded successfully'); \
+        }); \
+    }).on('error', (err) => { \
+        fs.unlink('/app/lib/constants.js', () => {}); \
+        throw err; \
+    }); \
+"
+
+# Next.js collects completely anonymous telemetry data about general usage.
+# Uncomment the following line in case you want to disable telemetry during the build.
+# ENV NEXT_TELEMETRY_DISABLED=1
+
 RUN npm run build
 
 # ---- 第 3 阶段：生成运行时镜像 ----
