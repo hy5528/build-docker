@@ -48,7 +48,10 @@ WORKDIR /app
 # 创建视频缓存目录并设置权限
 ENV NODE_ENV=production \
     PORT=3000 \
-    HOSTNAME="0.0.0.0" 
+    HOSTNAME="0.0.0.0" \
+    DATA_DIR="/app/data"
+
+RUN mkdir -p /app/data && chown -R nextjs:nodejs /app/data
 ENV DOCKER_BUILD=true
 # Puppeteer 配置：使用系统安装的 Chromium（已禁用）
 # ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
