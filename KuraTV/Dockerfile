@@ -18,7 +18,7 @@ RUN apk add --no-cache python3 make g++
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN pnpm build
+RUN RUN pnpm build --webpack
 
 FROM base AS runner
 
