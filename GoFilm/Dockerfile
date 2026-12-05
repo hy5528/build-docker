@@ -7,7 +7,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     LANG=C.UTF-8 \
     LC_ALL=C.UTF-8
 
-UN apt-get update \
+RUN apt-get update \
  && apt-get install -y --no-install-recommends \
         gcc \
         g++ \
