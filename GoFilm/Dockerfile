@@ -7,8 +7,17 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     LANG=C.UTF-8 \
     LC_ALL=C.UTF-8
 
-RUN apt-get update \
- && apt-get install -y --no-install-recommends gcc libxml2-dev libxslt1-dev curl \
+UN apt-get update \
+ && apt-get install -y --no-install-recommends \
+        gcc \
+        g++ \
+        make \
+        python3-dev \
+        libxml2-dev \
+        libxslt1-dev \
+        libuv1-dev \
+        libssl-dev \
+        curl \
  && rm -rf /var/lib/apt/lists/*
 
 RUN groupadd -r app && useradd -r -g app -d /app -s /usr/sbin/nologin app
