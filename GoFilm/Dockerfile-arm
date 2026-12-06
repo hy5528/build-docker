@@ -7,16 +7,16 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     LANG=C.UTF-8 \
     LC_ALL=C.UTF-8
 
-# Alpine 使用 apk 包管理器
-# 安装编译依赖：gcc, g++, make, musl-dev (替代glibc-dev), libxml2-dev, libxslt-dev, openssl-dev
+# 1. 安装构建依赖
+# 注意：build-base 包含了 gcc, g++, make 等基础编译工具
+# 根据 requirements.txt 中的具体包，可能还需要添加其他 -dev 包
 RUN apk update && apk add --no-cache \
-    gcc \
-    g++ \
-    make \
-    musl-dev \
+    build-base \
     libxml2-dev \
     libxslt-dev \
     openssl-dev \
+    libffi-dev \
+    postgresql-dev \  # 如果使用 psycopg2
     curl \
     && rm -rf /var/cache/apk/*
 
@@ -25,8 +25,13 @@ RUN addgroup -S app && adduser -S app -G app -h /app -s /sbin/nologin
 WORKDIR /app
 
 COPY requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt \
-    && apk del gcc g++ make musl-dev libxml2-dev libxslt-dev openssl-dev \
+
+# 2. 升级 pip, setuptools, wheel 以更好地处理构建
+# 3. 安装依赖
+# 4. 删除构建依赖以减小镜像体积
+RUN pip install --no-cache-dir --upgrade pip setuptools wheel \
+    && pip install --no-cache-dir -r requirements.txt \
+    && apk del build-base libxml2-dev libxslt-dev openssl-dev libffi-dev postgresql-dev \
     && rm -rf /root/.cache/pip
 
 COPY . ./
