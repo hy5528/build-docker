@@ -43,7 +43,7 @@ services:
       retries: 10
 
   app:
-    image: ghcr.io
+    image: ghcr.io/hy5528/gofilm66:latest
     container_name: gofilm-app
     restart: unless-stopped
     depends_on:
