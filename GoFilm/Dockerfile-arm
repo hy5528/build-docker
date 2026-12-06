@@ -24,8 +24,6 @@ RUN pip install --upgrade pip setuptools wheel
 
 
 
-RUN groupadd -r app && useradd -r -g app -d /app -s /usr/sbin/nologin app
-
 WORKDIR /app
 
 COPY requirements.txt ./
