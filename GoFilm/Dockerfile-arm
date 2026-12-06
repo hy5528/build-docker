@@ -1,11 +1,7 @@
 # ---- 阶段 1: 构建环境 (Builder) ----
 FROM python:3.11-alpine AS builder
 
-# 安装编译依赖：
-# build-base: 包含 gcc, g++, make, musl-dev (编译 C 扩展必需)
-# libxml2-dev & libxslt-dev: lxml 编译必需的头文件
-# libffi-dev & openssl-dev: cryptography 等库编译必需
-# linux-headers: 某些底层库编译需要
+# 新增 orjson 必需的 Rust 工具链依赖
 RUN apk add --no-cache \
     build-base \
     python3-dev \
@@ -14,19 +10,23 @@ RUN apk add --no-cache \
     libxml2-dev \
     libxslt-dev \
     linux-headers \
-    curl
+    curl \
+    rust \
+    cargo
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    # 强制单线程编译，避免 QEMU 模拟下多线程触发内存溢出
+    MAKEFLAGS="-j1" \
+    # 限制 Rust 编译器的并行任务数，大幅降低峰值内存占用
+    CARGO_BUILD_JOBS=1
 
 WORKDIR /app
 
 COPY requirements.txt ./
 
-# 安装 Python 依赖到指定前缀，方便后续复制
-# 注意：此时有了 dev 包，lxml 可以成功编译
 RUN pip install --prefix=/install -r requirements.txt
 
 # ---- 阶段 2: 运行环境 (Runtime) ----
@@ -37,12 +37,6 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     LANG=C.UTF-8 \
     LC_ALL=C.UTF-8
 
-# 安装运行时必需的系统库（不需要 -dev 包）：
-# libxml2 & libxslt: lxml 运行时依赖
-# libssl3 & libcrypto3: ssl 加密依赖
-# libuv: uvicorn/httptools 可能依赖
-# curl: 用于 HEALTHCHECK
-# tzdata: 时区支持
 RUN apk add --no-cache \
     curl \
     libxml2 \
@@ -52,29 +46,20 @@ RUN apk add --no-cache \
     libuv \
     tzdata
 
-# 创建非 root 用户 (Alpine 使用 addgroup/adduser)
-# -S: 创建系统账户
-# -G: 指定主组
-# -h: 家目录
-# -s: 登录 shell (nologin 禁止登录)
 RUN addgroup -S app && adduser -S app -G app -h /app -s /sbin/nologin
 
 WORKDIR /app
 
-# 从构建阶段复制已安装的 Python 包
 COPY --from=builder /install /usr/local
 
-# 复制应用代码
 COPY . ./
 
-# 设置权限
 RUN chown -R app:app /app
 
 USER app
 
 EXPOSE 8000
 
-# 健康检查
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
     CMD curl -fsS http://127.0.0.1:8000/health || exit 1
 
