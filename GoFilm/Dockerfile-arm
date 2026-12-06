@@ -23,14 +23,6 @@ RUN pip install --upgrade pip setuptools wheel
 
 
 
-
-RUN apt-get update \
- && apt-get install -y --no-install-recommends \
-        build-base \
-        libssl-dev \
-        curl \
- && rm -rf /var/lib/apt/lists/*
-
 RUN groupadd -r app && useradd -r -g app -d /app -s /usr/sbin/nologin app
 
 WORKDIR /app
