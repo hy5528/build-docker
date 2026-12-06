@@ -12,6 +12,8 @@ RUN apk add --no-cache \
     python3-dev \
     libffi-dev \
     openssl-dev \
+    libxslt \
+    libxml2 \
     linux-headers \
     curl
 
