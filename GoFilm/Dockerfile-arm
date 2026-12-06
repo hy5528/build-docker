@@ -1,74 +1,28 @@
-# -------------------------
-# 阶段 1: Builder (构建环境)
-# -------------------------
-FROM python:3.11-alpine AS builder
+FROM python:3.11-slim
 
-# 1. 安装编译所需的系统依赖
-# 注意：只安装必要的 -dev 包，避免过多无关库占用空间
-RUN apk add --no-cache \
-    build-base \
-    linux-headers \
-    libffi-dev \
-    openssl-dev \
-    libxml2-dev \
-    libxslt-dev \
-    jpeg-dev \
-    zlib-dev \
-    freetype-dev
-
-# 2. 设置环境变量以优化内存使用
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    # 关键：限制 make 编译并发数为 1，防止内存溢出
-    MAKEFLAGS="-j1" \
-    # 可选：如果某些包编译仍失败，可尝试限制 C 编译器优化级别以节省内存
-    CFLAGS="-O0"
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends gcc libxml2-dev libxslt1-dev curl \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN groupadd -r app && useradd -r -g app -d /app -s /usr/sbin/nologin app
 
 WORKDIR /app
 
-# 3. 复制依赖文件
 COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt \
+ && apt-get purge -y gcc libxml2-dev libxslt1-dev \
+ && apt-get autoremove -y
 
-# 4. 升级 pip 并安装依赖
-# --no-build-isolation: 有时能解决因隔离环境导致的额外内存开销
-# -i https://pypi.tuna.tsinghua.edu.cn/simple: 使用国内源加速，减少网络等待期间的资源占用
-RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir --no-build-isolation -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+COPY . ./
 
-# -------------------------
-# 阶段 2: Runtime (运行环境)
-# -------------------------
-FROM python:3.11-alpine
-
-# 安装运行时必需的系统库
-# 注意：这里只安装运行时需要的共享库，不包含 -dev 包
-RUN apk add --no-cache \
-    libxml2 \
-    libxslt \
-    libssl3 \
-    libffi \
-    curl \
-    libstdc++ \
-    jpeg \
-    zlib \
-    freetype
-
-# 创建非 root 用户
-RUN addgroup -S app && adduser -S app -G app -h /app -s /sbin/nologin
-
-WORKDIR /app
-
-# 从 builder 阶段复制已安装的 Python 包
-# 使用 --chown 直接设置所有权，避免额外的 RUN chown 层
-COPY --from=builder --chown=app:app /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
-COPY --from=builder --chown=app:app /usr/local/bin /usr/local/bin
-
-# 复制应用代码
-COPY --chown=app:app . ./
-
-# 切换用户
+RUN chown -R app:app /app
 USER app
 
 EXPOSE 8000
