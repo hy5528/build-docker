@@ -1,23 +1,21 @@
 # ---- 阶段 1: 构建环境 (Builder) ----
-# 使用 alpine 作为构建基础，安装编译工具链
 FROM python:3.11-alpine AS builder
 
 # 安装编译依赖：
 # build-base: 包含 gcc, g++, make, musl-dev (编译 C 扩展必需)
-# python3-dev: 提供 Python.h 头文件
+# libxml2-dev & libxslt-dev: lxml 编译必需的头文件
 # libffi-dev & openssl-dev: cryptography 等库编译必需
-# curl: 用于后续健康检查或下载需求(可选，此处仅为了保持一致性，实际构建可不用)
+# linux-headers: 某些底层库编译需要
 RUN apk add --no-cache \
     build-base \
     python3-dev \
     libffi-dev \
     openssl-dev \
-    libxslt \
-    libxml2 \
+    libxml2-dev \
+    libxslt-dev \
     linux-headers \
     curl
 
-# 设置环境变量
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
@@ -28,24 +26,23 @@ WORKDIR /app
 COPY requirements.txt ./
 
 # 安装 Python 依赖到指定前缀，方便后续复制
-# 注意：某些库可能需要强制重新编译以链接 musl libc
+# 注意：此时有了 dev 包，lxml 可以成功编译
 RUN pip install --prefix=/install -r requirements.txt
 
 # ---- 阶段 2: 运行环境 (Runtime) ----
 FROM python:3.11-alpine
 
-# 设置环境变量
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     LANG=C.UTF-8 \
     LC_ALL=C.UTF-8
 
-# 安装运行时必需的系统库：
-# libxml2 & libxslt: lxml 等库运行时依赖
-# libssl & libcrypto: ssl 加密依赖
-# libuv: 如果 uvicorn 使用 httptools 或 uvloop 可能需要
+# 安装运行时必需的系统库（不需要 -dev 包）：
+# libxml2 & libxslt: lxml 运行时依赖
+# libssl3 & libcrypto3: ssl 加密依赖
+# libuv: uvicorn/httptools 可能依赖
 # curl: 用于 HEALTHCHECK
-# tzdata: 如果需要时区支持
+# tzdata: 时区支持
 RUN apk add --no-cache \
     curl \
     libxml2 \
@@ -56,12 +53,15 @@ RUN apk add --no-cache \
     tzdata
 
 # 创建非 root 用户 (Alpine 使用 addgroup/adduser)
+# -S: 创建系统账户
+# -G: 指定主组
+# -h: 家目录
+# -s: 登录 shell (nologin 禁止登录)
 RUN addgroup -S app && adduser -S app -G app -h /app -s /sbin/nologin
 
 WORKDIR /app
 
 # 从构建阶段复制已安装的 Python 包
-# 注意路径：builder 中使用了 --prefix=/install
 COPY --from=builder /install /usr/local
 
 # 复制应用代码
@@ -74,7 +74,7 @@ USER app
 
 EXPOSE 8000
 
-# 健康检查 (Alpine 中 curl 需确保已安装)
+# 健康检查
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
     CMD curl -fsS http://127.0.0.1:8000/health || exit 1
 
