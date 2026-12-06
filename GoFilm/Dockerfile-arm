@@ -1,4 +1,4 @@
-FROM python:3.11-slim
+FROM python:3.11-alpine
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -7,19 +7,27 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     LANG=C.UTF-8 \
     LC_ALL=C.UTF-8
 
- RUN apt-get update \
- && apt-get install -y --no-install-recommends gcc g++ make python3-dev libxml2-dev libxslt1-dev libssl-dev curl \
- && rm -rf /var/lib/apt/lists/*
+# Alpine 使用 apk 包管理器
+# 安装编译依赖：gcc, g++, make, musl-dev (替代glibc-dev), libxml2-dev, libxslt-dev, openssl-dev
+RUN apk update && apk add --no-cache \
+    gcc \
+    g++ \
+    make \
+    musl-dev \
+    libxml2-dev \
+    libxslt-dev \
+    openssl-dev \
+    curl \
+    && rm -rf /var/cache/apk/*
 
-
-RUN groupadd -r app && useradd -r -g app -d /app -s /usr/sbin/nologin app
+RUN addgroup -S app && adduser -S app -G app -h /app -s /sbin/nologin
 
 WORKDIR /app
 
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt \
- && apt-get purge -y gcc libxml2-dev libxslt1-dev \
- && apt-get autoremove -y
+    && apk del gcc g++ make musl-dev libxml2-dev libxslt-dev openssl-dev \
+    && rm -rf /root/.cache/pip
 
 COPY . ./
 
