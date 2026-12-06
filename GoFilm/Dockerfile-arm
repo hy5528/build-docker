@@ -19,7 +19,7 @@ RUN apk add --no-cache \
 WORKDIR /app
 
 # 升级基础构建工具链，避免 setuptools/wheel 版本不兼容导致的编译失败
-# RUN pip install --upgrade pip setuptools wheel
+RUN pip install --upgrade pip setuptools wheel
 
 
 
