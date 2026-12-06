@@ -9,13 +9,14 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-        gcc \
-        g++ \
-        make \
-        python3-dev \
-        libxml2-dev \
-        libxslt1-dev \
-        libuv1-dev \
+        # gcc \
+        build-base \
+        # g++ \
+        # make \
+        # python3-dev \
+        # libxml2-dev \
+        # libxslt1-dev \
+        # libuv1-dev \
         libssl-dev \
         curl \
  && rm -rf /var/lib/apt/lists/*
