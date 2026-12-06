@@ -13,7 +13,12 @@ RUN apk add --no-cache \
     libxslt-dev \
     libffi-dev \
     openssl-dev \
-    linux-headers
+    linux-headers \
+    jpeg-dev \
+    zlib-dev \
+    freetype-dev \
+    openblas-dev \
+    gfortran
 
 # 设置环境变量
 ENV PYTHONDONTWRITEBYTECODE=1 \
