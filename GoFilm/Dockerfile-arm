@@ -1,57 +1,37 @@
-# ---- 阶段 1: 构建环境 (Builder) ----
-FROM python:3.11-alpine AS builder
-
-# 新增 orjson 必需的 Rust 工具链依赖
-RUN apk add --no-cache \
-    build-base \
-    python3-dev \
-    libffi-dev \
-    openssl-dev \
-    libxml2-dev \
-    libxslt-dev \
-    linux-headers \
-    curl \
-    rust \
-    cargo
+FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1 
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+    gcc \
+    g++ \
+    make \
+    python3-dev \
+    libxml2-dev \
+    libxslt1-dev \
+    libuv1-dev \
+    libssl-dev \
+    curl \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN groupadd -r app && useradd -r -g app -d /app -s /usr/sbin/nologin app
 
 WORKDIR /app
 
 COPY requirements.txt ./
-
-RUN pip install --prefix=/install -r requirements.txt
-
-# ---- 阶段 2: 运行环境 (Runtime) ----
-FROM python:3.11-alpine
-
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    LANG=C.UTF-8 \
-    LC_ALL=C.UTF-8
-
-RUN apk add --no-cache \
-    curl \
-    libxml2 \
-    libxslt \
-    libssl3 \
-    libcrypto3 \
-    libuv \
-    tzdata
-
-RUN addgroup -S app && adduser -S app -G app -h /app -s /sbin/nologin
-
-WORKDIR /app
-
-COPY --from=builder /install /usr/local
+RUN pip install --no-cache-dir -r requirements.txt \
+ && apt-get purge -y gcc libxml2-dev libxslt1-dev \
+ && apt-get autoremove -y
 
 COPY . ./
 
 RUN chown -R app:app /app
-
 USER app
 
 EXPOSE 8000
