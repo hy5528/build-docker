@@ -19,9 +19,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     # 强制单线程编译，避免 QEMU 模拟下多线程触发内存溢出
-    MAKEFLAGS="-j1" \
+    # MAKEFLAGS="-j1" \
     # 限制 Rust 编译器的并行任务数，大幅降低峰值内存占用
-    CARGO_BUILD_JOBS=1
+    # CARGO_BUILD_JOBS=1
 
 WORKDIR /app
 
