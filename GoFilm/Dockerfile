@@ -12,11 +12,11 @@ RUN apk add --no-cache ca-certificates tzdata
 WORKDIR /app
 
 # 先复制依赖声明并下载（独立缓存层，代码变动不会重新下载）
-COPY ./server/go.mod ./server/go.sum ./
+COPY ./go.mod ./go.sum ./
 RUN go mod download
 
 # 再复制源码并编译
-ADD ./server .
+ADD . .
 
 RUN go build -o main ./cmd/...
 
