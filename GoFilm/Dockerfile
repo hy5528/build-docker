@@ -22,4 +22,4 @@ RUN go build -o main ./cmd/...
 
 EXPOSE 3601
 
-CMD ["./main"]
+ENTRYPOINT ["/gofilm"]
