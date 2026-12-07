@@ -1,36 +1,25 @@
-# 阶段 1: 构建阶段
-FROM python:3.11-slim AS builder
+FROM FROM --platform=$BUILDPLATFORM golang:1.26-alpine 
 
-ENV PIP_NO_CACHE_DIR=1
+LABEL maintainer="spark"
 
-RUN apt-get update && apt-get install -y --no-install-recommends gcc libxml2-dev libxslt1-dev
+ENV GO111MODULE=on \
+    CGO_ENABLED=0 \
+    GOOS=linux \
+    TZ=Asia/Shanghai
+
+RUN apk add --no-cache ca-certificates tzdata
 
 WORKDIR /app
-COPY requirements.txt ./
-RUN pip install --prefix=/install -r requirements.txt
 
-# 阶段 2: 运行阶段
-FROM python:3.11-slim
+# 先复制依赖声明并下载（独立缓存层，代码变动不会重新下载）
+COPY ./server/go.mod ./server/go.sum ./
+RUN go mod download
 
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    LANG=C.UTF-8 \
-    LC_ALL=C.UTF-8
+# 再复制源码并编译
+ADD ./server .
 
-# 只复制编译好的 Python 包，无需 gcc
-COPY --from=builder /install /usr/local
+RUN go build -o main ./cmd/server/...
 
-# 安装运行时所需的系统库（如 libxml2, libxslt1，但不需要 dev 头文件和 gcc）
-RUN apt-get update && apt-get install -y --no-install-recommends libxml2 libxslt1.1 curl \
-    && rm -rf /var/lib/apt/lists/*
+EXPOSE 3601
 
-RUN groupadd -r app && useradd -r -g app -d /app -s /usr/sbin/nologin app
-WORKDIR /app
-COPY . ./
-RUN chown -R app:app /app
-USER app
-
-EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
-    CMD curl -fsS http://127.0.0.1:8000/health || exit 1
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["./main"]
