@@ -1,4 +1,4 @@
-FROM FROM --platform=$BUILDPLATFORM golang:1.26-alpine 
+FROM --platform=$BUILDPLATFORM golang:1.26-alpine 
 
 LABEL maintainer="spark"
 
