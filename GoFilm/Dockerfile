@@ -18,7 +18,7 @@ RUN go mod download
 # 再复制源码并编译
 ADD ./server .
 
-RUN go build -o main ./cmd/server/...
+RUN go build -o main ./cmd/...
 
 EXPOSE 3601
 
