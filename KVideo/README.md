@@ -50,8 +50,7 @@ services:
     environment:
       - ADMIN_USERNAME=admin
       - ADMIN_PASSWORD=ww123456
-      - AUTH_SECRET=6014ac793e43b59f8b16d77bd8c26419
-      - SUBSCRIPTION_SOURCES='https://gh-proxy.org/https://github.com/hy5528/build-docker/blob/main/KVideo/config.json'
+      - AUTH_SECRET=6014ac793e43b59f8b16d77bd8c26418
       - NEXT_PUBLIC_STORAGE_TYPE=redis
       - REDIS_URL=redis://kvideo-redis:6379
       - ALLOW_REGISTRATION=${ALLOW_REGISTRATION:-true}
