@@ -19,7 +19,6 @@ services:
       - ADMIN_USERNAME=admin
       - ADMIN_PASSWORD=ww123456
       - AUTH_SECRET=8016ac793e43b59f8b16d77bd8c26659
-      - SUBSCRIPTION_SOURCES='https://gh-proxy.org/https://github.com/hy5528/build-docker/blob/main/KVideo/config.json'
       - KVROCKS_URL=redis://kvideo-kvrocks:6666
       - ALLOW_REGISTRATION=${ALLOW_REGISTRATION:-true}
     depends_on:
