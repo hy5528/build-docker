@@ -16,7 +16,7 @@ docker run \
 -e PANEL_ENTRANCE=entrance \
 -e PANEL_USERNAME=admin \
 -e PANEL_PASSWORD=ww123456 \
-ghcr.nju.edu.cn/hy5528/1panel-v2:latest
+ghcr.io/hy5528/1panel-v2:latest
 
 ```
 
