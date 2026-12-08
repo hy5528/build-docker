@@ -10,15 +10,7 @@ COPY go.mod ./
 COPY cmd ./cmd
 COPY internal ./internal
 ENV CGO_ENABLED=0
-# 服务本身，以及在 /dl/ 下提供给内网用户下载的各平台命令行工具
-RUN set -eux; \
-    ldf="-s -w -X main.version=${VERSION} -X main.commit=${COMMIT}"; \
-    GOOS=linux GOARCH=${TARGETARCH} go build -trimpath -ldflags "$ldf" -o /out/swr-mirror ./cmd/swr-mirror; \
-    mkdir -p /out/dl; \
-    for t in linux/amd64 linux/arm64 linux/arm32 windows/amd64 windows/arm64 windows/arm32 darwin/amd64 darwin/arm64 darwin/arm32; do \
-      os=${t%/*}; arch=${t#*/}; ext=; [ "$os" = windows ] && ext=.exe; \
-      GOOS=$os GOARCH=$arch go build -trimpath -ldflags "$ldf" -o "/out/dl/swr-mirror-$os-$arch$ext" ./cmd/swr-mirror; \
-    done
+
 
 FROM alpine:3.21
 ARG TARGETARCH
