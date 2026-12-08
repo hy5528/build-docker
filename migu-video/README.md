@@ -4,7 +4,7 @@ docker run -d \
   --name  migu_video \
   --restart=always \
   -p 1234:1234 \
-  ghcr.nju.edu.cn/hy5528/migu-video66:latest
+  ghcr.io/hy5528/migu-video66:latest
 
 ```
 
