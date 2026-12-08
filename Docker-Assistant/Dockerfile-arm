@@ -1,99 +1,50 @@
-
-ARG BASE_IMAGE=python:3.12.10-slim
-
-# ============================================================
-
-# Stage 1: Builder - 负责编译和安装依赖
-
-# ============================================================
-
-FROM ${BASE_IMAGE} AS builder
+ARG BASE_IMAGE=python:3.12-alpine
+FROM ${BASE_IMAGE}
 
 WORKDIR /app
 
+# 设置环境变量
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     TZ=Asia/Shanghai \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_DEFAULT_TIMEOUT=15 \
+    PIP_RETRIES=1 \
     ALIYUN_PIP_INDEX=https://mirrors.aliyun.com/pypi/simple/ \
     ALIYUN_PIP_HOST=mirrors.aliyun.com
 
-# 1. 安装编译必需的系统依赖
-
-# build-essential: gcc, g++, make
-
-# python3-dev: Python.h 头文件
-
-# libffi-dev, libssl-dev: uvloop/httptools/cryptography 等库的底层依赖
-
-RUN set -eux; \
-    apt-get update; \
-    apt-get install -y --no-install-recommends \
-        tzdata \
-        curl \
-        ca-certificates \
-        build-essential \
-        python3-dev \
-        libffi-dev \
-        libssl-dev \
-        libyaml-dev; \
-    ln -snf /usr/share/zoneinfo/$TZ /etc/localtime; \
-    echo $TZ > /etc/timezone; \
-    rm -rf /var/lib/apt/lists/*
+# ============================================================
+# 第一步：安装系统基础依赖与时区配置
+# curl: 用于健康检查
+# tzdata: 用于时区设置
+# ============================================================
+RUN apk add --no-cache curl tzdata ca-certificates && \
+    ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && \
+    echo $TZ > /etc/timezone
 
 COPY requirements.txt .
 
-# 2. 智能源切换与依赖安装
-
-# 针对 ARMv7 编译慢的特点，大幅增加了 timeout 和 retries
-RUN pip_install --no-cache-dir --upgrade pip setuptools wheel && \
-    pip install --no-cache-dir -r requirements.txt
-
 # ============================================================
-
-# Stage 2: Runtime - 最终运行环境
-
+# 第二步：安装 Python 依赖
+# 1. 安装编译工具链 (build-base, libffi-dev, openssl-dev 等)
+#    注意：如果你的 requirements.txt 中包含 numpy, pandas, psycopg2, cryptography 等库，
+#    可能需要额外添加对应的 -dev 包 (如 postgresql-dev, jpeg-dev 等)。
+# 2. 升级 pip 并安装依赖，指定阿里云源。
+# 3. 卸载编译工具链，减小镜像体积。
 # ============================================================
-
-FROM ${BASE_IMAGE}
-
-WORKDIR /app
-
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    TZ=Asia/Shanghai
-
-# 1. 仅安装运行时必需的最小系统依赖
-
-# 注意：不需要 build-essential 和 python3-dev，因为包已在 builder 阶段编译好
-
-RUN set -eux; \
-    apt-get update; \
-    apt-get install -y --no-install-recommends \
-        tzdata \
-        curl \
-        ca-certificates \
-        libffi8 \
-        libssl3; \
-    ln -snf /usr/share/zoneinfo/$TZ /etc/localtime; \
-    echo $TZ > /etc/timezone; \
-    rm -rf /var/lib/apt/lists/*
-
-# 2. 从 builder 阶段复制已安装的 Python 包
-
-# 这样既保留了 C 扩展的二进制文件，又避免了携带庞大的编译工具链
-
-COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
-COPY --from=builder /usr/local/bin /usr/local/bin
-
-# 3. 复制应用代码
+RUN apk add --no-cache --virtual .build-deps gcc musl-dev libffi-dev openssl-dev && \
+    pip install --upgrade pip setuptools wheel && \
+    pip install -i $ALIYUN_PIP_INDEX --trusted-host $ALIYUN_PIP_HOST -r requirements.txt && \
+    apk del .build-deps
 
 COPY app ./app
+
 RUN mkdir -p /app/config /app/data
 
 EXPOSE 8000
 
+# 健康检查
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
     CMD curl -fsS http://127.0.0.1:8000/api/system/health || exit 1
 
