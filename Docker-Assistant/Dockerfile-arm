@@ -8,41 +8,51 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     TZ=Asia/Shanghai \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    PIP_DEFAULT_TIMEOUT=15 \
-    PIP_RETRIES=1 \
+    PIP_DEFAULT_TIMEOUT=60 \
+    PIP_RETRIES=3 \
     ALIYUN_PIP_INDEX=https://mirrors.aliyun.com/pypi/simple/ \
     ALIYUN_PIP_HOST=mirrors.aliyun.com
 
 # ============================================================
-# 第一步：apt 安装基础工具
-#
-# 策略：先阿里源 → 探测不可达 → 回退官方 Debian 源
+# 第一步：安装系统依赖 & 智能切换 Apt 源
 # ============================================================
 RUN set -eux; \
     # 1) 默认把 Debian 源换成阿里云
     if [ -f /etc/apt/sources.list.d/debian.sources ]; then \
-    sed -i 's|deb.debian.org|mirrors.aliyun.com|g' /etc/apt/sources.list.d/debian.sources; \
+        sed -i 's|deb.debian.org|mirrors.aliyun.com|g' /etc/apt/sources.list.d/debian.sources; \
     fi; \
     if [ -f /etc/apt/sources.list ]; then \
-    sed -i 's|deb.debian.org|mirrors.aliyun.com|g' /etc/apt/sources.list; \
+        sed -i 's|deb.debian.org|mirrors.aliyun.com|g' /etc/apt/sources.list; \
     fi; \
     \
     # 2) 探测阿里源是否可达；不可达则回滚为官方源
     if python -c "import urllib.request; urllib.request.urlopen('http://mirrors.aliyun.com/debian/dists/bookworm/Release', timeout=5).read(1)" 2>/dev/null; then \
-    echo ">>> [apt] 使用阿里源"; \
+        echo ">>> [apt] 使用阿里源"; \
     else \
-    echo ">>> [apt] 阿里源不可达，回退官方 Debian 源"; \
-    if [ -f /etc/apt/sources.list.d/debian.sources ]; then \
-    sed -i 's|mirrors.aliyun.com|deb.debian.org|g' /etc/apt/sources.list.d/debian.sources; \
-    fi; \
-    if [ -f /etc/apt/sources.list ]; then \
-    sed -i 's|mirrors.aliyun.com|deb.debian.org|g' /etc/apt/sources.list; \
-    fi; \
+        echo ">>> [apt] 阿里源不可达，回退官方 Debian 源"; \
+        if [ -f /etc/apt/sources.list.d/debian.sources ]; then \
+            sed -i 's|mirrors.aliyun.com|deb.debian.org|g' /etc/apt/sources.list.d/debian.sources; \
+        fi; \
+        if [ -f /etc/apt/sources.list ]; then \
+            sed -i 's|mirrors.aliyun.com|deb.debian.org|g' /etc/apt/sources.list; \
+        fi; \
     fi; \
     \
-    # 3) 安装
+    # 3) 更新并安装基础工具 + &zwnj;**C扩展编译必需依赖**&zwnj;
+    # build-essential: 包含 gcc, g++, make
+    # python3-dev: 包含 Python.h 头文件，编译 C 扩展必备
+    # libffi-dev, libssl-dev: uvloop/httptools/cryptography 等库的编译依赖
     apt-get update; \
-    apt-get install -y --no-install-recommends tzdata curl ca-certificates; \
+    apt-get install -y --no-install-recommends \
+        tzdata \
+        curl \
+        ca-certificates \
+        build-essential \
+        python3-dev \
+        libffi-dev \
+        libssl-dev; \
+    \
+    # 设置时区
     ln -snf /usr/share/zoneinfo/$TZ /etc/localtime; \
     echo $TZ > /etc/timezone; \
     rm -rf /var/lib/apt/lists/*
@@ -50,42 +60,47 @@ RUN set -eux; \
 COPY requirements.txt .
 
 # ============================================================
-# 第二步：pip 安装依赖
-#
-# 策略：先阿里源 → 失败熔断 → 回退官方 PyPI
-#
-# 用标记文件在同一 RUN 层内共享熔断状态：
-# 第一次阿里源失败后，后续所有安装都直接走官方 PyPI。
+# 第二步：Pip 安装依赖 (带源熔断机制)
 # ============================================================
 RUN set -eux; \
     CB=/tmp/.pip_fallback; \
     rm -f "$CB"; \
     \
     pip_install() { \
-    if [ ! -f "$CB" ]; then \
-    echo ">>> [pip] 尝试阿里源"; \
-    if pip install \
-    -i "$ALIYUN_PIP_INDEX" \
-    --trusted-host "$ALIYUN_PIP_HOST" \
-    --timeout 30 --retries 2 "$@"; then \
-    echo ">>> [pip] 阿里源成功"; \
-    return 0; \
-    fi; \
-    echo ">>> [pip] 阿里源失败，切换官方 PyPI"; \
-    touch "$CB"; \
-    else \
-    echo ">>> [pip] 已切换官方 PyPI"; \
-    fi; \
-    pip install --timeout 30 --retries 3 "$@"; \
+        local args="$@"; \
+        if [ ! -f "$CB" ]; then \
+            echo ">>> [pip] 尝试阿里源"; \
+            # 增加 timeout 和 retries，防止因网络波动或ARM编译慢导致的中断
+            if pip install \
+                -i "$ALIYUN_PIP_INDEX" \
+                --trusted-host "$ALIYUN_PIP_HOST" \
+                --timeout 120 --retries 3 "$args"; then \
+                echo ">>> [pip] 阿里源成功"; \
+                return 0; \
+            fi; \
+            echo ">>> [pip] 阿里源失败（网络或编译错误），切换官方 PyPI"; \
+            touch "$CB"; \
+        else \
+            echo ">>> [pip] 已切换官方 PyPI"; \
+        fi; \
+        # 官方源通常更稳定但国内较慢，给予更长的编译容忍时间
+        pip install --timeout 300 --retries 5 "$args"; \
     }; \
     \
+    # 1. 升级基础构建工具
     pip_install --upgrade pip setuptools wheel; \
+    \
+    # 2. 安装项目依赖
+    # 注意：uvloop 和 httptools 将在此处利用刚才安装的 build-essential 进行源码编译
     pip_install -r requirements.txt; \
     \
+    # 可选：如果某些包在 armv7 上编译极其缓慢且不需要高性能异步IO，
+    # 可以考虑在 requirements.txt 中移除 uvloop，或在这里单独处理。
+    \
     if [ -f "$CB" ]; then \
-    echo ">>> [pip] 最终状态：使用官方 PyPI"; \
+        echo ">>> [pip] 最终状态：使用官方 PyPI"; \
     else \
-    echo ">>> [pip] 最终状态：使用阿里源"; \
+        echo ">>> [pip] 最终状态：使用阿里源"; \
     fi
 
 COPY app ./app
