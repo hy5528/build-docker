@@ -3,7 +3,7 @@
 #   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 services:
   docker-assistant:
-    image: docker.cnb.cool/1983shake/docker-assistant:latest
+    image: ghcr.io/hy5528/docker-assistant66:latest
     container_name: docker-assistant
     restart: unless-stopped
     ports:
