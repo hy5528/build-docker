@@ -15,7 +15,7 @@ RUN set -eux; \
     ldf="-s -w -X main.version=${VERSION} -X main.commit=${COMMIT}"; \
     GOOS=linux GOARCH=${TARGETARCH} go build -trimpath -ldflags "$ldf" -o /out/swr-mirror ./cmd/swr-mirror; \
     mkdir -p /out/dl; \
-    for t in linux/amd64 linux/arm64 windows/amd64 windows/arm64 darwin/amd64 darwin/arm64; do \
+    for t in linux/amd64 linux/arm64 linux/arm/v7 windows/amd64 windows/arm64 darwin/amd64 darwin/arm64; do \
       os=${t%/*}; arch=${t#*/}; ext=; [ "$os" = windows ] && ext=.exe; \
       GOOS=$os GOARCH=$arch go build -trimpath -ldflags "$ldf" -o "/out/dl/swr-mirror-$os-$arch$ext" ./cmd/swr-mirror; \
     done
