@@ -1,5 +1,13 @@
+
 ARG BASE_IMAGE=docker.m.daocloud.io/library/python:3.12.10-slim
-FROM ${BASE_IMAGE}
+
+# ============================================================
+
+# Stage 1: Builder - 负责编译和安装依赖
+
+# ============================================================
+
+FROM ${BASE_IMAGE} AS builder
 
 WORKDIR /app
 
@@ -8,40 +16,18 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     TZ=Asia/Shanghai \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    PIP_DEFAULT_TIMEOUT=60 \
-    PIP_RETRIES=3 \
     ALIYUN_PIP_INDEX=https://mirrors.aliyun.com/pypi/simple/ \
     ALIYUN_PIP_HOST=mirrors.aliyun.com
 
-# ============================================================
-# 第一步：安装系统依赖 & 智能切换 Apt 源
-# ============================================================
+# 1. 安装编译必需的系统依赖
+
+# build-essential: gcc, g++, make
+
+# python3-dev: Python.h 头文件
+
+# libffi-dev, libssl-dev: uvloop/httptools/cryptography 等库的底层依赖
+
 RUN set -eux; \
-    # 1) 默认把 Debian 源换成阿里云
-    if [ -f /etc/apt/sources.list.d/debian.sources ]; then \
-        sed -i 's|deb.debian.org|mirrors.aliyun.com|g' /etc/apt/sources.list.d/debian.sources; \
-    fi; \
-    if [ -f /etc/apt/sources.list ]; then \
-        sed -i 's|deb.debian.org|mirrors.aliyun.com|g' /etc/apt/sources.list; \
-    fi; \
-    \
-    # 2) 探测阿里源是否可达；不可达则回滚为官方源
-    if python -c "import urllib.request; urllib.request.urlopen('http://mirrors.aliyun.com/debian/dists/bookworm/Release', timeout=5).read(1)" 2>/dev/null; then \
-        echo ">>> [apt] 使用阿里源"; \
-    else \
-        echo ">>> [apt] 阿里源不可达，回退官方 Debian 源"; \
-        if [ -f /etc/apt/sources.list.d/debian.sources ]; then \
-            sed -i 's|mirrors.aliyun.com|deb.debian.org|g' /etc/apt/sources.list.d/debian.sources; \
-        fi; \
-        if [ -f /etc/apt/sources.list ]; then \
-            sed -i 's|mirrors.aliyun.com|deb.debian.org|g' /etc/apt/sources.list; \
-        fi; \
-    fi; \
-    \
-    # 3) 更新并安装基础工具 + &zwnj;**C扩展编译必需依赖**&zwnj;
-    # build-essential: 包含 gcc, g++, make
-    # python3-dev: 包含 Python.h 头文件，编译 C 扩展必备
-    # libffi-dev, libssl-dev: uvloop/httptools/cryptography 等库的编译依赖
     apt-get update; \
     apt-get install -y --no-install-recommends \
         tzdata \
@@ -50,18 +36,18 @@ RUN set -eux; \
         build-essential \
         python3-dev \
         libffi-dev \
-        libssl-dev; \
-    \
-    # 设置时区
+        libssl-dev \
+        libyaml-dev; \
     ln -snf /usr/share/zoneinfo/$TZ /etc/localtime; \
     echo $TZ > /etc/timezone; \
     rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
 
-# ============================================================
-# 第二步：Pip 安装依赖 (带源熔断机制)
-# ============================================================
+# 2. 智能源切换与依赖安装
+
+# 针对 ARMv7 编译慢的特点，大幅增加了 timeout 和 retries
+
 RUN set -eux; \
     CB=/tmp/.pip_fallback; \
     rm -f "$CB"; \
@@ -69,42 +55,70 @@ RUN set -eux; \
     pip_install() { \
         local args="$@"; \
         if [ ! -f "$CB" ]; then \
-            echo ">>> [pip] 尝试阿里源"; \
-            # 增加 timeout 和 retries，防止因网络波动或ARM编译慢导致的中断
+            echo ">>> [pip] 尝试阿里源 (ARMv7编译可能较慢，请耐心等待...)"; \
+            # ARMv7 编译耗时较长，timeout 设为 300s
             if pip install \
                 -i "$ALIYUN_PIP_INDEX" \
                 --trusted-host "$ALIYUN_PIP_HOST" \
-                --timeout 120 --retries 3 "$args"; then \
+                --timeout 300 --retries 3 "$args"; then \
                 echo ">>> [pip] 阿里源成功"; \
                 return 0; \
             fi; \
-            echo ">>> [pip] 阿里源失败（网络或编译错误），切换官方 PyPI"; \
+            echo ">>> [pip] 阿里源失败，切换官方 PyPI"; \
             touch "$CB"; \
         else \
             echo ">>> [pip] 已切换官方 PyPI"; \
         fi; \
-        # 官方源通常更稳定但国内较慢，给予更长的编译容忍时间
-        pip install --timeout 300 --retries 5 "$args"; \
+        # 官方源给予更长的容忍时间
+        pip install --timeout 600 --retries 5 "$args"; \
     }; \
     \
-    # 1. 升级基础构建工具
     pip_install --upgrade pip setuptools wheel; \
-    \
-    # 2. 安装项目依赖
-    # 注意：uvloop 和 httptools 将在此处利用刚才安装的 build-essential 进行源码编译
     pip_install -r requirements.txt; \
     \
-    # 可选：如果某些包在 armv7 上编译极其缓慢且不需要高性能异步IO，
-    # 可以考虑在 requirements.txt 中移除 uvloop，或在这里单独处理。
-    \
-    if [ -f "$CB" ]; then \
-        echo ">>> [pip] 最终状态：使用官方 PyPI"; \
-    else \
-        echo ">>> [pip] 最终状态：使用阿里源"; \
-    fi
+    # 清理标记文件
+    rm -f "$CB"
+
+# ============================================================
+
+# Stage 2: Runtime - 最终运行环境
+
+# ============================================================
+
+FROM ${BASE_IMAGE}
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    TZ=Asia/Shanghai
+
+# 1. 仅安装运行时必需的最小系统依赖
+
+# 注意：不需要 build-essential 和 python3-dev，因为包已在 builder 阶段编译好
+
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+        tzdata \
+        curl \
+        ca-certificates \
+        libffi8 \
+        libssl3; \
+    ln -snf /usr/share/zoneinfo/$TZ /etc/localtime; \
+    echo $TZ > /etc/timezone; \
+    rm -rf /var/lib/apt/lists/*
+
+# 2. 从 builder 阶段复制已安装的 Python 包
+
+# 这样既保留了 C 扩展的二进制文件，又避免了携带庞大的编译工具链
+
+COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
+COPY --from=builder /usr/local/bin /usr/local/bin
+
+# 3. 复制应用代码
 
 COPY app ./app
-
 RUN mkdir -p /app/config /app/data
 
 EXPOSE 8000
