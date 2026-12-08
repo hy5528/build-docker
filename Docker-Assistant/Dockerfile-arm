@@ -33,7 +33,7 @@ COPY requirements.txt .
 # 2. 升级 pip 并安装依赖，指定阿里云源。
 # 3. 卸载编译工具链，减小镜像体积。
 # ============================================================
-RUN apk add --no-cache --virtual .build-deps gcc musl-dev libffi-dev openssl-dev && \
+RUN apk add --no-cache --virtual build-base musl-dev libffi-dev openssl-dev && \
     pip install --upgrade pip setuptools wheel && \
     pip install -i $ALIYUN_PIP_INDEX --trusted-host $ALIYUN_PIP_HOST -r requirements.txt && \
     apk del .build-deps
