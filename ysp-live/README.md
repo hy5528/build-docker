@@ -4,7 +4,7 @@
 ```text
 services:
   ysp-live:
-    image: ghcr.nju.edu.cn/hy5528/ysp-live66:latest
+    image: ghcr.io/hy5528/ysp-live66:latest
     container_name: ysp-live
     restart: unless-stopped
     network_mode: host
