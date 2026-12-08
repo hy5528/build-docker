@@ -180,17 +180,7 @@ docker run -d \
   ghcr.io/hy5528/videox66:latest
 ```
 
-# kvideo
-- 现代化视频聚合播放平台
-- http://你的IP:3050
-```text
-docker run -d \
-  --name kvideo \
-  --restart=always \
-  -p 3050:3000 \
-  ghcr.io/hy5528/kvideo66:latest
 
-```
 
 # lxserver
 - LX Music 数据同步服务端和Web 播放器。
