@@ -7,5 +7,5 @@ docker run -d \
   --name simple-cors-proxy \
   --restart=always \
   -p 8380:8080 \
-  ghcr.nju.edu.cn/hy5528/simple-cors66:latest
+  ghcr.io/hy5528/simple-cors66:latest
 ```
