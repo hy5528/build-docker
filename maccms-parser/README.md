@@ -6,7 +6,7 @@ amd64,arm64
 ```text
 services:
   maccms_parser:
-    image: ghcr.nju.edu.cn/hy5528/maccms-parser66:latest
+    image: ghcr.io/hy5528/maccms-parser66:latest
     container_name: maccms_parser
     ports:
       - "5900:5000"
@@ -32,7 +32,7 @@ arm/v7
 ```text
 services:
   maccms_parser:
-    image: ghcr.nju.edu.cn/hy5528/maccms-parserarm32:lates
+    image: ghcr.io/hy5528/maccms-parserarm32:latest
     container_name: maccms_parser
     ports:
       - "5900:5000"
