@@ -31,12 +31,11 @@ RUN apk add --no-cache \
 # 设定工件目录
 WORKDIR /app
 
-# 升级基础构建工具链，避免 setuptools/wheel 版本不兼容导致的编译失败
-RUN pip install --upgrade pip setuptools wheel
+
 
 # 复制依赖档案並安裝
 COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip && \
+RUN pip install --upgrade pip setuptools wheel && \
     pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
