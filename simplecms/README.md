@@ -7,7 +7,7 @@ docker-compose.yml
 ```text
 services:
   app:
-    image: ghcr.nju.edu.cn/hy5528/simplecms66:latest
+    image: ghcr.io/hy5528/simplecms66:latest
     container_name: simplecms-app
     restart: unless-stopped
     ports:
