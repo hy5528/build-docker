@@ -32,6 +32,7 @@ COPY package.json package-lock.json ./
 COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/server ./server
+COPY --from=builder /app/shared ./shared
 COPY --from=builder /app/scripts ./scripts
 # 关于页 QQ：运行时拉 GitHub；镜像内只留 README + 兜底二维码
 COPY --from=builder /app/README.md ./README.md
