@@ -15,8 +15,6 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 # ============================================================
 # 第一步：apt 安装基础工具
-#
-# 策略：先阿里源 → 探测不可达 → 回退官方 Debian 源
 # ============================================================
 RUN apt-get update; \
     apt-get install -y --no-install-recommends tzdata curl ca-certificates; \
@@ -28,11 +26,7 @@ COPY requirements.txt .
 
 # ============================================================
 # 第二步：pip 安装依赖
-#
-# 策略：先阿里源 → 失败熔断 → 回退官方 PyPI
-#
-# 用标记文件在同一 RUN 层内共享熔断状态：
-# 第一次阿里源失败后，后续所有安装都直接走官方 PyPI。
+
 # ============================================================
 RUN pip_install --upgrade pip setuptools wheel && \
     pip_install -r requirements.txt
