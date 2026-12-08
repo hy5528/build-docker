@@ -2,7 +2,7 @@
 # 基础镜像：默认走国内公共代理（DaoCloud）
 # 可通过 docker-compose.yml 的 build.args.BASE_IMAGE 覆盖
 # ============================================================
-ARG BASE_IMAGE=python:3.12.10-slim
+ARG BASE_IMAGE=python:3.12-slim
 FROM ${BASE_IMAGE}
 
 WORKDIR /app
