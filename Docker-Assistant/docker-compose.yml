@@ -1,0 +1,20 @@
+# 默认部署：直接拉取 latest 镜像，无需 Dockerfile / 源码。
+# 本地有 Dockerfile 想从源码构建时，用 docker-compose.build.yml 覆盖：
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+services:
+  docker-assistant:
+    image: docker.cnb.cool/1983shake/docker-assistant:latest
+    container_name: docker-assistant
+    restart: unless-stopped
+    ports:
+      # 若 8000 端口冲突，改这一行的左侧
+      - "8000:8000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./config:/app/config
+      - ./data:/app/data
+    environment:
+      # 若需改时区，改这一行
+      - TZ=Asia/Shanghai
+      - CONFIG_DIR=/app/config
+      - DATA_DIR=/app/data
