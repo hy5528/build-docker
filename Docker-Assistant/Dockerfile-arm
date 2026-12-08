@@ -47,37 +47,8 @@ COPY requirements.txt .
 # 2. 智能源切换与依赖安装
 
 # 针对 ARMv7 编译慢的特点，大幅增加了 timeout 和 retries
-
-RUN set -eux; \
-    CB=/tmp/.pip_fallback; \
-    rm -f "$CB"; \
-    \
-    pip_install() { \
-        local args="$@"; \
-        if [ ! -f "$CB" ]; then \
-            echo ">>> [pip] 尝试阿里源 (ARMv7编译可能较慢，请耐心等待...)"; \
-            # ARMv7 编译耗时较长，timeout 设为 300s
-            if pip install \
-                -i "$ALIYUN_PIP_INDEX" \
-                --trusted-host "$ALIYUN_PIP_HOST" \
-                --timeout 300 --retries 3 "$args"; then \
-                echo ">>> [pip] 阿里源成功"; \
-                return 0; \
-            fi; \
-            echo ">>> [pip] 阿里源失败，切换官方 PyPI"; \
-            touch "$CB"; \
-        else \
-            echo ">>> [pip] 已切换官方 PyPI"; \
-        fi; \
-        # 官方源给予更长的容忍时间
-        pip install --timeout 600 --retries 5 "$args"; \
-    }; \
-    \
-    pip_install --upgrade pip setuptools wheel; \
-    pip_install -r requirements.txt; \
-    \
-    # 清理标记文件
-    rm -f "$CB"
+RUN pip_install --no-cache-dir --upgrade pip setuptools wheel && \
+    pip install --no-cache-dir -r requirements.txt
 
 # ============================================================
 
