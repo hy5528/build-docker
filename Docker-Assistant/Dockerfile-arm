@@ -7,9 +7,7 @@
 # 目标：安装编译工具，编译所有 Python 依赖（包括 C 扩展）
 
 # ============================================================
-
-ARG BASE_IMAGE=python:3.12-slim
-FROM ${BASE_IMAGE} AS builder
+FROM python:3.12-slim AS builder
 
 WORKDIR /app
 
@@ -95,9 +93,7 @@ RUN set -eux; \
 # 目标：极简镜像，仅包含运行所需内容
 
 # ============================================================
-
-ARG BASE_IMAGE_RUNTIME=python:3.12-slim
-FROM ${BASE_IMAGE_RUNTIME}
+FROM python:3.12-slim
 
 WORKDIR /app
 
