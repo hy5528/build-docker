@@ -59,7 +59,7 @@ services:
 
   # 所有账户、视频源、收藏/历史等数据都在 data 卷中。
   kvideo-redis:
-    image: ghcr.nju.edu.cn/hy5528/redis:alpine
+    image: ghcr.io/hy5528/redis:alpine
     container_name: kvideo-redis
     restart: always
     command: redis-server --save 60 1 --loglevel warning
