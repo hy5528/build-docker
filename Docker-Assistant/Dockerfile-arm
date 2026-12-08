@@ -118,8 +118,7 @@ COPY --from=builder /usr/local/bin /usr/local/bin
 # 3. 复制应用代码
 
 COPY app ./app
-COPY config ./config
-COPY data ./data
+
 
 # 创建必要的目录
 
