@@ -75,7 +75,7 @@ services:
 
   redis:
     container_name: film_redis
-    image: ghcr.nju.edu.cn/hy5528/redis:alpine
+    image: ghcr.io/hy5528/redis:alpine
     restart: always
     ports:
       - 3620:6379
