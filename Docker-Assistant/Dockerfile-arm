@@ -35,8 +35,7 @@ COPY requirements.txt .
 # ============================================================
 RUN apk add --no-cache --virtual build-base musl-dev libffi-dev openssl-dev && \
     pip install --upgrade pip setuptools wheel && \
-    pip install -i $ALIYUN_PIP_INDEX --trusted-host $ALIYUN_PIP_HOST -r requirements.txt && \
-    apk del .build-deps
+    pip install -i $ALIYUN_PIP_INDEX --trusted-host $ALIYUN_PIP_HOST -r requirements.txt 
 
 COPY app ./app
 
