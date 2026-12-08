@@ -6,5 +6,5 @@ docker run -d \
   --name bismplayer \
   --restart=always \
   -p 3950:80 \
-  ghcr.nju.edu.cn/hy5528/bismuth-player66:latest
+  ghcr.io/hy5528/bismuth-player66:latest
 ```
