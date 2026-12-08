@@ -7,7 +7,7 @@ http://你的IP:5500
 services:
   NextTV:
     container_name: NextTV
-    image: ghcr.nju.edu.cn/hy5528/nexttv66:latest
+    image: ghcr.io/hy5528/nexttv66:latest
     restart: always
     environment:
       - SESSION_SECRET=9014ac793e43b59f8b10d77bd3c26410
