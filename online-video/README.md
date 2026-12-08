@@ -9,5 +9,5 @@ docker run -d \
   --name online-video \
   --restart=always \
   -p 3350:3000 \
-  ghcr.nju.edu.cn/hy5528/online-video66:latest
+  ghcr.io/hy5528/online-video66:latest
 ```
