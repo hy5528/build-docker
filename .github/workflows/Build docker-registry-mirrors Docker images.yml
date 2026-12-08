@@ -1,4 +1,4 @@
-name: Build GoFilm-arm32 Docker images
+name: Build docker-registry-mirrors Docker images
 
 on:
   workflow_dispatch:
@@ -47,17 +47,17 @@ jobs:
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ${{ env.REGISTRY }}/${{ github.actor }}/GoFilm-arm32
+          images: ${{ env.REGISTRY }}/${{ github.actor }}/docker-registry-mirrors
           tags: |
             type=raw,value=latest
       - name: Clone Overleaf Gitlab Repo
         run: |
-          git clone --recurse-submodules https://github.com/andrewji8/GoFilm-Python.git app
+          git clone --recurse-submodules https://github.com/sreyun/docker-registry-mirrors.git app
 
       - name: "Copy userpatches to build folder"
         shell: bash
         run: |
-          rsync -av GoFilm/. ./app    
+          rsync -av docker-registry-mirrors/. ./app    
           
       - name: 构建并推送 Docker 镜像
         uses: docker/build-push-action@v7
