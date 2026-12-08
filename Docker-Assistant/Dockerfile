@@ -9,9 +9,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PIP_DEFAULT_TIMEOUT=15 \
-    PIP_RETRIES=1 \
-    ALIYUN_PIP_INDEX=https://mirrors.aliyun.com/pypi/simple/ \
-    ALIYUN_PIP_HOST=mirrors.aliyun.com
+    PIP_RETRIES=1 
 
 # ============================================================
 # 第一步：apt 安装基础工具
