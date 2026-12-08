@@ -37,7 +37,7 @@ RUN set -eux; \
     curl -fsSL --retry 3 "$base/oras_${ORAS_VERSION}_checksums.txt" | awk -v f="$tgz" '$2 == f' | (cd /tmp && sha256sum -c -); \
     tar xzf "/tmp/$tgz" -C /usr/local/bin oras; \
     rm -f "/tmp/$tgz"; \
-    case "$TARGETARCH" in amd64) ta=64bit; ts=$TRIVY_SHA256_AMD64 ;; arm64) ta=ARM64; ts=$TRIVY_SHA256_ARM64 ;; *) echo "不支持的架构 $TARGETARCH"; exit 1 ;; esac; \
+    case "$TARGETARCH" in amd64) ta=64bit; ts=$TRIVY_SHA256_AMD64 ;; arm64) ta=ARM64; ts=$TRIVY_SHA256_ARM64 ;; arm/v7) ta=ARM64; ts=$TRIVY_SHA256_arm/v7 ;; *) echo "不支持的架构 $TARGETARCH"; exit 1 ;; esac; \
     tgz="trivy_${TRIVY_VERSION}_Linux-${ta}.tar.gz"; \
     curl -fsSL --retry 3 -o "/tmp/$tgz" "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/$tgz"; \
     echo "$ts  /tmp/$tgz" | sha256sum -c -; \
