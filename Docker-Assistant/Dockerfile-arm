@@ -1,9 +1,15 @@
+
+
 # ============================================================
-# 基础镜像：默认走国内公共代理（DaoCloud）
-# 可通过 docker-compose.yml 的 build.args.BASE_IMAGE 覆盖
+
+# 第一阶段：构建阶段 (Builder Stage)
+
+# 目标：安装编译工具，编译所有 Python 依赖（包括 C 扩展）
+
 # ============================================================
-ARG BASE_IMAGE=python:3.12-slim
-FROM ${BASE_IMAGE}
+
+ARG BASE_IMAGE_BUILD=python:3.12-slim
+FROM ${BASE_IMAGE_BUILD} AS builder
 
 WORKDIR /app
 
@@ -12,91 +18,120 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     TZ=Asia/Shanghai \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    PIP_DEFAULT_TIMEOUT=15 \
-    PIP_RETRIES=1 \
     ALIYUN_PIP_INDEX=https://mirrors.aliyun.com/pypi/simple/ \
     ALIYUN_PIP_HOST=mirrors.aliyun.com
 
-# ============================================================
-# 第一步：apt 安装基础工具
-#
-# 策略：先阿里源 → 探测不可达 → 回退官方 Debian 源
-# ============================================================
+# 1. 配置 apt 源并安装编译依赖
+
+# 必须安装 build-essential (gcc, make等) 和 libuv1-dev (uvloop 需要)
+
 RUN set -eux; \
-    # 1) 默认把 Debian 源换成阿里云
     if [ -f /etc/apt/sources.list.d/debian.sources ]; then \
-    sed -i 's|deb.debian.org|mirrors.aliyun.com|g' /etc/apt/sources.list.d/debian.sources; \
+        sed -i 's|deb.debian.org|mirrors.aliyun.com|g' /etc/apt/sources.list.d/debian.sources; \
     fi; \
     if [ -f /etc/apt/sources.list ]; then \
-    sed -i 's|deb.debian.org|mirrors.aliyun.com|g' /etc/apt/sources.list; \
+        sed -i 's|deb.debian.org|mirrors.aliyun.com|g' /etc/apt/sources.list; \
     fi; \
-    \
-    # 2) 探测阿里源是否可达；不可达则回滚为官方源
     if python -c "import urllib.request; urllib.request.urlopen('http://mirrors.aliyun.com/debian/dists/bookworm/Release', timeout=5).read(1)" 2>/dev/null; then \
-    echo ">>> [apt] 使用阿里源"; \
+        echo ">>> [apt] 使用阿里源"; \
     else \
-    echo ">>> [apt] 阿里源不可达，回退官方 Debian 源"; \
-    if [ -f /etc/apt/sources.list.d/debian.sources ]; then \
-    sed -i 's|mirrors.aliyun.com|deb.debian.org|g' /etc/apt/sources.list.d/debian.sources; \
+        echo ">>> [apt] 阿里源不可达，回退官方 Debian 源"; \
+        if [ -f /etc/apt/sources.list.d/debian.sources ]; then \
+            sed -i 's|mirrors.aliyun.com|deb.debian.org|g' /etc/apt/sources.list.d/debian.sources; \
+        fi; \
+        if [ -f /etc/apt/sources.list ]; then \
+            sed -i 's|mirrors.aliyun.com|deb.debian.org|g' /etc/apt/sources.list; \
+        fi; \
     fi; \
-    if [ -f /etc/apt/sources.list ]; then \
-    sed -i 's|mirrors.aliyun.com|deb.debian.org|g' /etc/apt/sources.list; \
-    fi; \
-    fi; \
-    \
-    # 3) 安装
     apt-get update; \
-    apt-get install -y --no-install-recommends tzdata curl ca-certificates; \
+    apt-get install -y --no-install-recommends \
+        tzdata \
+        curl \
+        ca-certificates \
+        build-essential \
+        libuv1-dev \
+        python3-dev; \
     ln -snf /usr/share/zoneinfo/$TZ /etc/localtime; \
     echo $TZ > /etc/timezone; \
     rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
 
-# ============================================================
-# 第二步：pip 安装依赖
-#
-# 策略：先阿里源 → 失败熔断 → 回退官方 PyPI
-#
-# 用标记文件在同一 RUN 层内共享熔断状态：
-# 第一次阿里源失败后，后续所有安装都直接走官方 PyPI。
-# ============================================================
+# 2. 安装 Python 依赖（含智能源切换）
+
+# 此时环境中有 gcc 和 libuv 头文件，uvloop/httptools 可顺利编译
+
 RUN set -eux; \
     CB=/tmp/.pip_fallback; \
     rm -f "$CB"; \
-    \
     pip_install() { \
-    if [ ! -f "$CB" ]; then \
-    echo ">>> [pip] 尝试阿里源"; \
-    if pip install \
-    -i "$ALIYUN_PIP_INDEX" \
-    --trusted-host "$ALIYUN_PIP_HOST" \
-    --timeout 30 --retries 2 "$@"; then \
-    echo ">>> [pip] 阿里源成功"; \
-    return 0; \
-    fi; \
-    echo ">>> [pip] 阿里源失败，切换官方 PyPI"; \
-    touch "$CB"; \
-    else \
-    echo ">>> [pip] 已切换官方 PyPI"; \
-    fi; \
-    pip install --timeout 30 --retries 3 "$@"; \
+        if [ ! -f "$CB" ]; then \
+            echo ">>> [pip] 尝试阿里源"; \
+            if pip install \
+                -i "$ALIYUN_PIP_INDEX" \
+                --trusted-host "$ALIYUN_PIP_HOST" \
+                --timeout 60 --retries 2 "$@"; then \
+                echo ">>> [pip] 阿里源成功"; \
+                return 0; \
+            fi; \
+            echo ">>> [pip] 阿里源失败，切换官方 PyPI"; \
+            touch "$CB"; \
+        else \
+            echo ">>> [pip] 已切换官方 PyPI"; \
+        fi; \
+        pip install --timeout 60 --retries 3 "$@"; \
     }; \
     \
     pip_install --upgrade pip setuptools wheel; \
     pip_install -r requirements.txt; \
     \
-    if [ -f "$CB" ]; then \
-    echo ">>> [pip] 最终状态：使用官方 PyPI"; \
-    else \
-    echo ">>> [pip] 最终状态：使用阿里源"; \
-    fi
+    # 验证安装结果
+    python -c "import uvloop; print('uvloop imported successfully')" || echo "Warning: uvloop import failed"
+
+# ============================================================
+
+# 第二阶段：运行阶段 (Runtime Stage)
+
+# 目标：极简镜像，仅包含运行所需内容
+
+# ============================================================
+
+ARG BASE_IMAGE_RUNTIME=python:3.12-slim
+FROM ${BASE_IMAGE_RUNTIME}
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    TZ=Asia/Shanghai \
+    PATH="/app/venv/bin:$PATH"
+
+# 1. 同步时区
+
+RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
+
+# 2. 从 builder 阶段复制虚拟环境或 site-packages
+
+# 这里直接复制整个 python 安装目录下的 site-packages 到当前环境的对应位置
+
+# 注意：为了简化，我们直接复制 builder 中的 python 库路径
+
+COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
+COPY --from=builder /usr/local/bin /usr/local/bin
+
+# 3. 复制应用代码
 
 COPY app ./app
+COPY config ./config
+COPY data ./data
+
+# 创建必要的目录
 
 RUN mkdir -p /app/config /app/data
 
 EXPOSE 8000
+
+# 健康检查
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
     CMD curl -fsS http://127.0.0.1:8000/api/system/health || exit 1
