@@ -5,7 +5,7 @@ FROM python:3.9-slim
 WORKDIR /app
 
 # 安装必要的系统依赖（如 jq 等，如果 CLI 工具需要的话）
-RUN apt-get update && apt-get install -y --no-install-recommends jq net-tools \
+RUN apt-get update && apt-get install -y --no-install-recommends shadowsocks-libev python3 python3-pip python3-venv jq net-tools \
     && rm -rf /var/lib/apt/lists/*
 
 # 复制依赖文件并安装 Python 包
