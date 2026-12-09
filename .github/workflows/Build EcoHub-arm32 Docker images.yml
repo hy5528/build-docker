@@ -63,6 +63,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: ./app
+          file: ./app/Dockerfile-arm
           platforms: linux/arm/v7
           push: true
           tags: ${{ steps.meta.outputs.tags }}
