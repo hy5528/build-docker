@@ -11,7 +11,7 @@ docker-compose.yml
 services:
   mysql:
     container_name: Eco-mysql
-    image: ghcr.io/hy5528/mariadb:latest
+    image: ghcr.io/hy5528/mysql:latest
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-ecohub}
