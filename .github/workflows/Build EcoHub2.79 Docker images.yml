@@ -1,4 +1,4 @@
-name: Build EcoHub-arm32 Docker images
+name: Build EcoHub2.79 Docker images
 
 on:
   workflow_dispatch:
@@ -47,9 +47,9 @@ jobs:
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ${{ env.REGISTRY }}/${{ github.actor }}/EcoHub-arm32
+          images: ${{ env.REGISTRY }}/${{ github.actor }}/EcoHub
           tags: |
-            type=raw,value=latest
+            type=raw,value=2.79
       - name: Clone Overleaf Gitlab Repo
         run: |
           git clone --recurse-submodules https://github.com/hy5528/EcoHub.git app
@@ -64,7 +64,7 @@ jobs:
         with:
           context: ./app
           file: ./app/Dockerfile-arm
-          platforms: linux/arm/v7
+          platforms: linux/amd64,linux/arm64,linux/arm/v7
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
