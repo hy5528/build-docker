@@ -5,7 +5,7 @@
 - 使用后台功能中的采集管理功能进行影视数据采集。
 - 
 docker-compose.yml
-- ecohub3 amd64,arm64用的
+- ecohub3只有amd64,arm64
 
  ```text
 services:
