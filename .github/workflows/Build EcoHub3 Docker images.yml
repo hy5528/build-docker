@@ -1,4 +1,4 @@
-name: Build EcoHub Docker images
+name: Build EcoHub3 Docker images
 
 on:
   workflow_dispatch:
@@ -47,7 +47,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ${{ env.REGISTRY }}/${{ github.actor }}/EcoHub66
+          images: ${{ env.REGISTRY }}/${{ github.actor }}/EcoHub3
           tags: |
             type=raw,value=latest
       - name: Clone Overleaf Gitlab Repo
