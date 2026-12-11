@@ -27,7 +27,7 @@ RUN apk add --no-cache libc6-compat
 WORKDIR /app
 RUN npm install -g pnpm
 COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile
+RUN --mount=type=cache,target=/root/.pnpm pnpm install
 
 FROM --platform=$BUILDPLATFORM node:20-alpine AS web-builder
 WORKDIR /app
@@ -38,8 +38,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ARG API_URL=http://127.0.0.1:8080
 ENV API_URL=${API_URL}
 
-
-RUN pnpm build
+RUN --mount=type=cache,target=/app/.next/cache pnpm build
 
 # ==========================================
 # 3. 运行环境 (Runner): 合并为一个镜像
