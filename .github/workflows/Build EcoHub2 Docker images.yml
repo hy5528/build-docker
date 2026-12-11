@@ -1,4 +1,4 @@
-name: Build EcoHub2.79 Docker images
+name: Build EcoHub2 Docker images
 
 on:
   workflow_dispatch:
