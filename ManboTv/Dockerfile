@@ -57,8 +57,8 @@ RUN apk add --no-cache ca-certificates tzdata supervisor
 WORKDIR /app
 
 # 拷贝 Go 服务二进制文件及迁移工具
-COPY --from=server-builder /app/server /app/server/main
-COPY --from=server-builder /app/configs ./configs
+COPY --from=server-builder /server /app/server/main
+COPY --from=server-builder /configs ./configs
 
 
 # 拷贝 Next.js 产物
