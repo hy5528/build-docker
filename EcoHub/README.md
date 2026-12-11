@@ -5,7 +5,7 @@
 - 使用后台功能中的采集管理功能进行影视数据采集。
 - 
 docker-compose.yml
-- amd64,arm64用的
+- ecohub3 amd64,arm64用的
 
  ```text
 services:
@@ -90,7 +90,7 @@ networks:
     driver: bridge
 
 ```
-- arm32用的
+- ecohub2
 
  ```text
 services:
@@ -134,7 +134,7 @@ services:
 
   ecohub:
     container_name: Eco-hub
-    image: ghcr.io/hy5528/EcoHub-arm32:latest
+    image: ghcr.io/hy5528/ecohub2:latest
     restart: always
     environment:
       JWT_SECRET: ${JWT_SECRET:-ecohub_2026!local@dev_secret$$001}
