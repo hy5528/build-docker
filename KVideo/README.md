@@ -1,10 +1,7 @@
 # kvideo
 - 现代化视频聚合播放平台
 - http://你的IP:3050
-- 内存过量提交功能处于未开启的状态: 编辑系统内核配置文件nano /etc/sysctl.conf，
-- 在文件末尾新增一行配置：vm.overcommit_memory = 1
-- 保存文件后执行命令sysctl -p加载新配置（无需重启系统即可完成永久生效，也可按提示要求重启系统使配置完全写入内核）。
- - 配置完成后，你可以通过执行sysctl vm.overcommit_memory验证修改结果，返回值为1即代表配置已正确生效，警告也将不再触发。
+
 
 kvrocks储存
 ```text
