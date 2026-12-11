@@ -47,7 +47,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ${{ env.REGISTRY }}/${{ github.actor }}/EcoHub
+          images: ${{ env.REGISTRY }}/${{ github.actor }}/ecohub
           tags: |
             type=raw,value=2.79
       - name: Clone Overleaf Gitlab Repo
@@ -63,7 +63,6 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: ./app
-          file: ./app/Dockerfile2.79
           platforms: linux/amd64,linux/arm64,linux/arm/v7
           push: true
           tags: ${{ steps.meta.outputs.tags }}
