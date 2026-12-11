@@ -17,7 +17,7 @@ COPY backend/go.mod backend/go.sum ./
 RUN --mount=type=cache,target=/go/pkg/mod go mod download
 
 COPY backend/ .
-RUN --mount=type=cache,target=/root/.cache/go-build GOARCH=$TARGETARCH go build -o /out/main ./cmd/server/...
+RUN CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -ldflags="-w -s" -o server ./cmd/server/main.go
 
 # ==========================================
 # 2. 编译 Next.js 前端应用 (web)
@@ -57,7 +57,8 @@ RUN apk add --no-cache ca-certificates tzdata supervisor
 WORKDIR /app
 
 # 拷贝 Go 服务二进制文件及迁移工具
-COPY --from=server-builder /out/main /app/server/main
+COPY --from=server-builder /app/server .
+COPY --from=server-builder /app/configs ./configs
 
 
 # 拷贝 Next.js 产物
