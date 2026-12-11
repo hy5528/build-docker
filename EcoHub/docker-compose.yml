@@ -14,7 +14,7 @@ services:
       MYSQL_USER: ${MYSQL_USER:-eco}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ecohub}
     volumes:
-      - ./data/mysql:/var/lib/mysql
+      - ./data/mysql:/data/mysql
     networks:
       - Eco-network
     healthcheck:
