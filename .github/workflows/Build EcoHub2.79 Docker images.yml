@@ -47,9 +47,9 @@ jobs:
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ${{ env.REGISTRY }}/${{ github.actor }}/ecohub
+          images: ${{ env.REGISTRY }}/${{ github.actor }}/ecohub2
           tags: |
-            type=raw,value=2.79
+            type=raw,value=latest
       - name: Clone Overleaf Gitlab Repo
         run: |
           git clone --recurse-submodules https://github.com/hy5528/EcoHub.git app
