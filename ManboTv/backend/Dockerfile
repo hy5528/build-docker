@@ -1,5 +1,5 @@
 # Go 后端 Dockerfile
-FROM golang:1.24-alpine AS builder
+FROM --platform=$BUILDPLATFORM golang:1.24-alpine AS builder
 
 # 启用工具链自动下载
 ENV GOTOOLCHAIN=auto
