@@ -90,7 +90,7 @@ networks:
     driver: bridge
 
 ```
-- ecohub2
+- ecohub2支持amd64,arm64，arm32
 
  ```text
 services:
