@@ -1,5 +1,5 @@
 # 前端构建阶段 (Standalone 模式)
-FROM node:20-alpine AS frontend-builder
+FROM --platform=$BUILDPLATFORM node:20-alpine AS frontend-builder
 
 WORKDIR /app
 
