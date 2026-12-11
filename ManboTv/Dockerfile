@@ -13,7 +13,7 @@ ENV GO111MODULE=on \
 ARG TARGETARCH
 
 WORKDIR /src
-COPY server/go.mod server/go.sum ./
+COPY backend/go.mod backend/go.sum ./
 RUN --mount=type=cache,target=/go/pkg/mod go mod download
 
 COPY server/ .
@@ -25,7 +25,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build GOARCH=$TARGETARCH go build 
 FROM --platform=$BUILDPLATFORM node:20-alpine AS web-deps
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
-COPY web/package.json web/package-lock.json* ./
+COPY COPY package.json pnpm-lock.yaml ./
 RUN --mount=type=cache,target=/root/.npm npm install
 
 FROM --platform=$BUILDPLATFORM node:20-alpine AS web-builder
