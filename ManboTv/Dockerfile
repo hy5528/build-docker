@@ -25,7 +25,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build GOARCH=$TARGETARCH go build 
 FROM --platform=$BUILDPLATFORM node:20-alpine AS web-deps
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
-COPY COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml ./
 RUN --mount=type=cache,target=/root/.npm npm install
 
 FROM --platform=$BUILDPLATFORM node:20-alpine AS web-builder
