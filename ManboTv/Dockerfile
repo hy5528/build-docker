@@ -58,7 +58,7 @@ WORKDIR /app
 
 # 拷贝 Go 服务二进制文件及迁移工具
 COPY --from=server-builder /server /app/server/main
-COPY --from=server-builder /configs ./configs
+COPY --from=server-builder /backend/configs  /app/server/main/configs
 
 
 # 拷贝 Next.js 产物
