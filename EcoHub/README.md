@@ -49,7 +49,7 @@ services:
 
   ecohub:
     container_name: Eco-hub
-    image: ghcr.io/hy5528/ecohub66:latest
+    image: ghcr.io/hy5528/ecohub3:latest
     restart: always
     environment:
       JWT_SECRET: ${JWT_SECRET:-ecohub_2026!local@dev_secret$$001}
