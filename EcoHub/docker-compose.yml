@@ -89,6 +89,7 @@ services:
       - Eco-network
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    mem_limit: 768m
     logging:
       driver: json-file
       options:
@@ -105,12 +106,6 @@ services:
       timeout: 5s
       retries: 5
       start_period: 40s
-    deploy:
-      resources:
-        limits:
-          memory: 768M
-        reservations:
-          memory: 256M
 networks:
   Eco-network:
     driver: bridge
