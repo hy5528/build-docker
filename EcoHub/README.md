@@ -105,9 +105,6 @@ services:
 networks:
  Eco-network:
    driver: bridge
-
-
-
 ```
 - ecohub2支持amd64,arm64，arm32
 
