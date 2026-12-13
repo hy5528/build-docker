@@ -20,7 +20,7 @@ services:
       MYSQL_ROOT_PASSWORD: ecohub
       MYSQL_DATABASE: ${MYSQL_DBNAME:-eco}
       MYSQL_USER: ${MYSQL_USER:-eco}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_PASSWORD: ecohub
       TZ: Asia/Shanghai
     volumes:
       - ./data/mysql:/var/lib/mysql
