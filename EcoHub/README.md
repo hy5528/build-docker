@@ -6,90 +6,89 @@
 - 
 docker-compose.yml
 - ecohub3只有amd64,arm64
-
- ```text
+```text
 services:
   mysql:
-   container_name: Eco-mysql
-   image: ghcr.io/hy5528/mariadb:latest
-   restart: always
-   environment:
-     MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-ecohub}
-     MYSQL_DATABASE: ${MYSQL_DBNAME:-eco}
-     MYSQL_USER: ${MYSQL_USER:-eco}
-     MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ecohub}
-   volumes:
-     - ./data/mysql:/var/lib/mysql
-   networks:
-     - Eco-network
-   healthcheck:
-     test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
-     interval: 10s
-     timeout: 5s
-     retries: 10
-     start_period: 30s
+    container_name: Eco-mysql
+    image: ghcr.io/hy5528/mariadb:latest
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-ecohub}
+      MYSQL_DATABASE: ${MYSQL_DBNAME:-eco}
+      MYSQL_USER: ${MYSQL_USER:-eco}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ecohub}
+    volumes:
+      - ./data/mysql:/var/lib/mysql
+    networks:
+      - Eco-network
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
 
- redis:
-   container_name: Eco-redis
-   image: ghcr.io/hy5528/redis:alpine
-   restart: always
-   environment:
-     REDIS_PASSWORD: ${REDIS_PASSWORD:-ecohub}
-   command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-ecohub}"]
-   volumes:
-     - ./data/redis:/data
-   networks:
-     - Eco-network
-   healthcheck:
-     test: ["CMD-SHELL", "redis-cli -a $${REDIS_PASSWORD} ping | grep PONG"]
-     interval: 10s
-     timeout: 5s
-     retries: 10
-     start_period: 10s
+  redis:
+    container_name: Eco-redis
+    image: ghcr.io/hy5528/redis:alpine
+    restart: always
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-ecohub}
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-ecohub}"]
+    volumes:
+      - ./data/redis:/data
+    networks:
+      - Eco-network
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a $${REDIS_PASSWORD} ping | grep PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
 
- ecohub:
-   container_name: Eco-hub
-   image: ghcr.io/hy5528/ecohub2:latest
-   restart: always
-   environment:
-     JWT_SECRET: ${JWT_SECRET:-ecohub_2026!local@dev_secret$$001}
-     MYSQL_HOST: ${MYSQL_HOST:-mysql}
-     MYSQL_PORT: ${MYSQL_PORT:-3306}
-     MYSQL_USER: ${MYSQL_USER:-eco}
-     MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ecohub}
-     MYSQL_DBNAME: ${MYSQL_DBNAME:-eco}
-     REDIS_HOST: ${REDIS_HOST:-redis}
-     REDIS_PORT: ${REDIS_PORT:-6379}
-     REDIS_PASSWORD: ${REDIS_PASSWORD:-ecohub}
-     REDIS_DB: ${REDIS_DB:-0}
-     ECOHUB_ADMIN_PASSWORD: ${ECOHUB_ADMIN_PASSWORD:-admin}
-   ports:
-     - 3030:3000
-     - 0.0.0.0:18080:8080
-   volumes:
-     - ./data/uploads:/app/static/upload
-     - /var/run/docker.sock:/var/run/docker.sock
-   networks:
-     - Eco-network
-   extra_hosts:
-     - "host.docker.internal:host-gateway"
-   depends_on:
-     mysql:
-       condition: service_healthy
-     redis:
-       condition: service_healthy
-   healthcheck:
-     test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080/api/config/basic"]
-     interval: 10s
-     timeout: 5s
-     retries: 5
-     start_period: 30s
+  ecohub:
+    container_name: Eco-hub
+    image: ghcr.io/hy5528/ecohub2:latest
+    restart: always
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-ecohub_2026!local@dev_secret$$001}
+      MYSQL_HOST: ${MYSQL_HOST:-mysql}
+      MYSQL_PORT: ${MYSQL_PORT:-3306}
+      MYSQL_USER: ${MYSQL_USER:-eco}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ecohub}
+      MYSQL_DBNAME: ${MYSQL_DBNAME:-eco}
+      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-ecohub}
+      REDIS_DB: ${REDIS_DB:-0}
+      ECOHUB_ADMIN_PASSWORD: ${ECOHUB_ADMIN_PASSWORD:-admin}
+    ports:
+      - 3030:3000
+      - 0.0.0.0:18080:8080
+    volumes:
+      - ./data/uploads:/app/static/upload
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - Eco-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080/api/config/basic"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
 networks:
- Eco-network:
-   driver: bridge
-
+  Eco-network:
+    driver: bridge
 ```
+
 - ecohub2支持amd64,arm64，arm32
 
  ```text
