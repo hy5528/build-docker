@@ -3,19 +3,6 @@ services:
     container_name: Eco-mysql
     image: ghcr.io/hy5528/mysql:latest
     restart: unless-stopped
-    command:
-      - --performance_schema=OFF
-      - --innodb-buffer-pool-size=${MYSQL_INNODB_BUFFER_POOL_SIZE:-64M}
-      - --innodb-redo-log-capacity=${MYSQL_INNODB_REDO_LOG_CAPACITY:-64M}
-      - --max-connections=50
-      - --table-open-cache=200
-      - --table-definition-cache=400
-      - --innodb-log-buffer-size=8M
-      - --key-buffer-size=8K
-      - --temptable-max-ram=64M
-      - --disable-log-bin
-      - --innodb-flush-log-at-trx-commit=2
-      - --sync-binlog=0
     environment:
       MYSQL_ROOT_PASSWORD: ecohub
       MYSQL_DATABASE: ${MYSQL_DBNAME:-eco}
@@ -38,7 +25,14 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
-      start_period: 40s
+      start_period: 40s 
+     deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
+    
 
   redis:
     container_name: Eco-redis
