@@ -25,7 +25,7 @@ services:
       timeout: 5s
       retries: 10
       start_period: 40s 
-     deploy:
+    deploy:
       resources:
         limits:
           memory: 512M
