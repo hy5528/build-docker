@@ -23,7 +23,6 @@ services:
       - ./data/mysql:/var/lib/mysql
     networks:
       - Eco-network
-    mem_limit: 1024m
     logging:
       driver: json-file
       options:
@@ -36,7 +35,7 @@ services:
       timeout: 5s
       retries: 10
       start_period: 40s 
-     deploy:
+    deploy:
       resources:
         limits:
           memory: 512M
@@ -57,7 +56,6 @@ services:
       - ./data/redis:/data
     networks:
       - Eco-network
-    mem_limit: 160m
     logging:
       driver: json-file
       options:
@@ -69,7 +67,12 @@ services:
       timeout: 5s
       retries: 10
       start_period: 10s
-
+    deploy:
+      resources:
+        limits:
+          memory: 160M
+        reservations:
+          memory: 64M
   ecohub:
     container_name: Eco-hub
     image: ghcr.nju.edu.cn/hy5528/ecohub3:latest
@@ -96,7 +99,6 @@ services:
       - Eco-network
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    mem_limit: 768m
     logging:
       driver: json-file
       options:
@@ -113,10 +115,16 @@ services:
       timeout: 5s
       retries: 5
       start_period: 40s
-
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+        reservations:
+          memory: 256M
 networks:
   Eco-network:
     driver: bridge
+
 ```
 - ecohub2支持amd64,arm64，arm32
 
