@@ -8,7 +8,9 @@ docker-compose.yml
 - ecohub3只有amd64,arm64
 
  ```text
+
 services:
+ mysql:
  mysql:
    container_name: Eco-mysql
    image: ghcr.io/hy5528/mysql:latest
