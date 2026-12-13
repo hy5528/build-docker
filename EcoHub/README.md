@@ -12,34 +12,57 @@ services:
   mysql:
     container_name: Eco-mysql
     image: ghcr.io/hy5528/mysql:latest
-    restart: always
+    restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-ecohub}
+      MYSQL_ROOT_PASSWORD: ecohub
       MYSQL_DATABASE: ${MYSQL_DBNAME:-eco}
       MYSQL_USER: ${MYSQL_USER:-eco}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ecohub}
+      MYSQL_PASSWORD: ecohub
+      TZ: Asia/Shanghai
     volumes:
-      - ./data/mysql:/data/mysql
+      - ./data/mysql:/var/lib/mysql
     networks:
       - Eco-network
+    mem_limit: 1024m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      test:
+        ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 10s
       timeout: 5s
       retries: 10
-      start_period: 30s
+      start_period: 40s 
+     deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
+    
 
   redis:
     container_name: Eco-redis
     image: ghcr.io/hy5528/redis:alpine
-    restart: always
+    restart: unless-stopped
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD:-ecohub}
-    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-ecohub}"]
+      TZ: Asia/Shanghai
+    command:
+      ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--maxmemory", "96mb", "--maxmemory-policy", "allkeys-lru"]
     volumes:
       - ./data/redis:/data
     networks:
       - Eco-network
+    mem_limit: 160m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     healthcheck:
       test: ["CMD-SHELL", "redis-cli -a $${REDIS_PASSWORD} ping | grep PONG"]
       interval: 10s
@@ -49,30 +72,36 @@ services:
 
   ecohub:
     container_name: Eco-hub
-    image: ghcr.io/hy5528/ecohub3:latest
-    restart: always
+    image: ghcr.nju.edu.cn/hy5528/ecohub3:latest
+    restart: unless-stopped
     environment:
-      JWT_SECRET: ${JWT_SECRET:-ecohub_2026!local@dev_secret$$001}
+      JWT_SECRET: 9014ac793e43b59f8b10d77bd3c26683
       MYSQL_HOST: ${MYSQL_HOST:-mysql}
       MYSQL_PORT: ${MYSQL_PORT:-3306}
       MYSQL_USER: ${MYSQL_USER:-eco}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ecohub}
+      MYSQL_PASSWORD: ecohub
       MYSQL_DBNAME: ${MYSQL_DBNAME:-eco}
       REDIS_HOST: ${REDIS_HOST:-redis}
       REDIS_PORT: ${REDIS_PORT:-6379}
       REDIS_PASSWORD: ${REDIS_PASSWORD:-ecohub}
       REDIS_DB: ${REDIS_DB:-0}
-      ECOHUB_ADMIN_PASSWORD: ${ECOHUB_ADMIN_PASSWORD:-admin}
+      ECOHUB_ADMIN_PASSWORD: admin
+      TZ: Asia/Shanghai
     ports:
-      - 3030:3000
-      - 0.0.0.0:18080:8080
+      - "${WEB_PORT:-3030}:3000"
+      - "0.0.0.0:${SERVER_PORT:-18080}:8080"
     volumes:
       - ./data/uploads:/app/static/upload
-      - /var/run/docker.sock:/var/run/docker.sock
     networks:
       - Eco-network
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    mem_limit: 768m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     depends_on:
       mysql:
         condition: service_healthy
@@ -83,12 +112,11 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 30s
+      start_period: 40s
 
 networks:
   Eco-network:
     driver: bridge
-
 ```
 - ecohub2支持amd64,arm64，arm32
 
