@@ -17,7 +17,7 @@ services:
       - --innodb-flush-log-at-trx-commit=2
       - --sync-binlog=0
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ecohub
       MYSQL_DATABASE: ${MYSQL_DBNAME:-eco}
       MYSQL_USER: ${MYSQL_USER:-eco}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
