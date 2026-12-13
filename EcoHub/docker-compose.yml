@@ -13,7 +13,6 @@ services:
       - ./data/mysql:/var/lib/mysql
     networks:
       - Eco-network
-    mem_limit: 1024m
     logging:
       driver: json-file
       options:
