@@ -21,7 +21,7 @@ services:
       - ./data/mysql:/var/lib/mysql
     networks:
       - Eco-network
-    mem_limit: 1024m
+    mem_limit: 768m
     logging:
       driver: json-file
       options:
@@ -84,7 +84,7 @@ services:
       - Eco-network
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    mem_limit: 768m
+    mem_limit: 512m
     logging:
       driver: json-file
       options:
