@@ -9,7 +9,7 @@ docker-compose.yml
 
  ```text
 services:
- mysql:
+  mysql:
    container_name: Eco-mysql
    image: ghcr.io/hy5528/mariadb:latest
    restart: always
