@@ -75,11 +75,11 @@ services:
       MYSQL_HOST: ${MYSQL_HOST:-mysql}
       MYSQL_PORT: ${MYSQL_PORT:-3306}
       MYSQL_USER: ${MYSQL_USER:-eco}
-      MYSQL_PASSWORD: 
+      MYSQL_PASSWORD: ecohub
       MYSQL_DBNAME: ${MYSQL_DBNAME:-eco}
       REDIS_HOST: ${REDIS_HOST:-redis}
       REDIS_PORT: ${REDIS_PORT:-6379}
-      REDIS_PASSWORD: ecohub
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-ecohub}
       REDIS_DB: ${REDIS_DB:-0}
       ECOHUB_ADMIN_PASSWORD: admin
       TZ: Asia/Shanghai
