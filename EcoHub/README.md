@@ -9,9 +9,9 @@ docker-compose.yml
 
  ```text
 services:
-  mysql:
+ mysql:
    container_name: Eco-mysql
-   image: ghcr.io/hy5528/mysql:latest
+   image: ghcr.io/hy5528/mariadb:latest
    restart: always
    environment:
      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-ecohub}
@@ -22,14 +22,13 @@ services:
      - ./data/mysql:/var/lib/mysql
    networks:
      - Eco-network
-   mem_limit: 1024m
    healthcheck:
      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
      interval: 10s
      timeout: 5s
      retries: 10
      start_period: 30s
-   
+
  redis:
    container_name: Eco-redis
    image: ghcr.io/hy5528/redis:alpine
@@ -41,16 +40,16 @@ services:
      - ./data/redis:/data
    networks:
      - Eco-network
-   mem_limit: 160m
    healthcheck:
      test: ["CMD-SHELL", "redis-cli -a $${REDIS_PASSWORD} ping | grep PONG"]
      interval: 10s
      timeout: 5s
      retries: 10
      start_period: 10s
+
  ecohub:
    container_name: Eco-hub
-   image: ghcr.nju.edu.cn/hy5528/ecohub3:latest
+   image: ghcr.io/hy5528/ecohub2:latest
    restart: always
    environment:
      JWT_SECRET: ${JWT_SECRET:-ecohub_2026!local@dev_secret$$001}
@@ -74,7 +73,6 @@ services:
      - Eco-network
    extra_hosts:
      - "host.docker.internal:host-gateway"
-   mem_limit: 768m
    depends_on:
      mysql:
        condition: service_healthy
