@@ -37,6 +37,11 @@ services:
    networks:
      - Eco-network
    mem_limit: 160m
+   logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
    healthcheck:
      test: ["CMD-SHELL", "redis-cli -a $${REDIS_PASSWORD} ping | grep PONG"]
      interval: 10s
@@ -70,6 +75,11 @@ services:
    extra_hosts:
      - "host.docker.internal:host-gateway"
    mem_limit: 768m
+   logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
    depends_on:
      mysql:
        condition: service_healthy
