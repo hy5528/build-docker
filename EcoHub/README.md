@@ -10,7 +10,7 @@ docker-compose.yml
 services:
   mysql:
     container_name: Eco-mysql
-    image: ghcr.io/hy5528/mariadb:latest
+    image: ghcr.io/hy5528/mysql:latest
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-ecohub}
@@ -21,6 +21,12 @@ services:
       - ./data/mysql:/var/lib/mysql
     networks:
       - Eco-network
+    mem_limit: 1024m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 10s
@@ -39,6 +45,12 @@ services:
       - ./data/redis:/data
     networks:
       - Eco-network
+    mem_limit: 160m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     healthcheck:
       test: ["CMD-SHELL", "redis-cli -a $${REDIS_PASSWORD} ping | grep PONG"]
       interval: 10s
@@ -48,7 +60,7 @@ services:
 
   ecohub:
     container_name: Eco-hub
-    image: ghcr.io/hy5528/ecohub2:latest
+    image: ghcr.nju.edu.cn/hy5528/ecohub3:latest
     restart: always
     environment:
       JWT_SECRET: ${JWT_SECRET:-ecohub_2026!local@dev_secret$$001}
@@ -72,6 +84,12 @@ services:
       - Eco-network
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    mem_limit: 768m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     depends_on:
       mysql:
         condition: service_healthy
