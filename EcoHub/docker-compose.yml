@@ -30,6 +30,10 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 768M
 
   redis:
     container_name: Eco-redis
