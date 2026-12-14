@@ -35,7 +35,12 @@ services:
     deploy:
       resources:
         limits:
+          cpus: '0.5'
           memory: 1G
+        reservations:
+          cpus: '0.25'
+          memory: 512M
+
 
 
   redis:
