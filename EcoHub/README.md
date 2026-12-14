@@ -39,6 +39,10 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 768M
 
   redis:
     container_name: Eco-redis
@@ -63,6 +67,10 @@ services:
       timeout: 5s
       retries: 10
       start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
 
   ecohub:
     container_name: Eco-hub
@@ -107,6 +115,10 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
 
 networks:
   Eco-network:
