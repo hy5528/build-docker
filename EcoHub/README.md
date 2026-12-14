@@ -13,7 +13,7 @@ services:
     image: ghcr.io/hy5528/mysql:latest
     restart: always
     command:
-      - --innodb-buffer-pool-size=${MYSQL_INNODB_BUFFER_POOL_SIZE:-1G}
+      - --innodb-buffer-pool-size=${MYSQL_INNODB_BUFFER_POOL_SIZE:-768M}
       - --innodb-redo-log-capacity=${MYSQL_INNODB_REDO_LOG_CAPACITY:-512M}
       - --innodb-flush-log-at-trx-commit=2
       - --sync-binlog=0
@@ -27,7 +27,6 @@ services:
       - ./data/mysql:/var/lib/mysql
     networks:
       - Eco-network
-    mem_limit: 768m
     logging:
       driver: json-file
       options:
@@ -55,7 +54,6 @@ services:
       - ./data/redis:/data
     networks:
       - Eco-network
-    mem_limit: 160m
     logging:
       driver: json-file
       options:
@@ -98,7 +96,6 @@ services:
       - Eco-network
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    mem_limit: 512m
     logging:
       driver: json-file
       options:
