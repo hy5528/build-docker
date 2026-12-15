@@ -5,7 +5,7 @@ services:
     volumes:
       - xump-data:/data
     ports:
-      - "80:80"
+      - "3380:80"
     restart: always
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1/api/health >/dev/null"]
