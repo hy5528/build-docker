@@ -12,19 +12,15 @@
       "is_adult": false
     },
 
-     {
-      "key":  "巨量",
-      "name": "巨量",
-      "type": 1,
+    "jlzy": {
+      "name": "巨量资源",
       "api": "https://api.juliang.live/api/provide/vod/?ac=detail",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
     },    
-    {
-      "key": "百度",
-      "name": "百度",
-      "type": 1,
+    "bdzy": {
+      "name": "百度资源",
       "api": "https://api.apibdzy.com/api.php/provide/vod/",
       "searchable": 1,           
       "quickSearch": 1,        
@@ -54,10 +50,8 @@
       "detail": "https://www.moduzy.net"
     },
 
-       {
-      "key": "海豚",
+    "hhzy": {
       "name": "海豚资源",
-      "type": 1,
       "api": "https://hhzyapi.com/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
