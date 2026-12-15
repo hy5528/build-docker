@@ -1,5 +1,5 @@
 # https://github.com/mopidy/mopidy/releases
-Mopidy==4.0.1
+Mopidy==4.0.5
 # https://github.com/mopidy/mopidy-mpd/releases
 Mopidy-MPD
 # https://github.com/jaedb/Iris/releases
