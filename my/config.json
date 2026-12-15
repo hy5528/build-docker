@@ -7,20 +7,20 @@
       "detail": "https://cj.ffzyapi.com"
     },
       "kgzy": {
-      "name": "聚合资源",
+      "name": "🎬聚合资源",
       "api": "https://vod.7na7.com/",
       "is_adult": false
     },
 
     "jlzy": {
-      "name": "巨量资源",
-      "api": "https://api.juliang.live/api/provide/vod/?ac=detail",
+      "name": "🎬巨量资源",
+      "api": "https://api.juliang.live/api/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1
     },    
     "bdzy": {
-      "name": "百度资源",
+      "name": "🎬百度资源",
       "api": "https://api.apibdzy.com/api.php/provide/vod/",
       "searchable": 1,           
       "quickSearch": 1,        
@@ -44,14 +44,16 @@
       "detail": "https://360zy.com"
     },
     
-    "mdzy": {
-      "name": "🎬魔都资源",
-      "api": "https://www.mdzyapi.com/api.php/provide/vod",
-      "detail": "https://www.moduzy.net"
+    "wszy": {
+      "name": "🎬无水印资源",
+      "api": "https://api.wsyzy.net/api.php/provide/vod/?ac=list",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
     },
 
     "hhzy": {
-      "name": "海豚资源",
+      "name": "🎬海豚资源",
       "api": "https://hhzyapi.com/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
