@@ -47,16 +47,16 @@ jobs:
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ${{ env.REGISTRY }}/${{ github.actor }}/YesPlayMusic66
+          images: ${{ env.REGISTRY }}/${{ github.actor }}/yesplaymusic66
           tags: |
             type=raw,value=latest
       - name: Clone Overleaf Gitlab Repo
         run: |
-          git clone --recurse-submodules https://github.com/qier222/YesPlayMusic.git app
+          git clone --recurse-submodules https://github.com/axuanran/yesplaymusic.git app
       - name: "Copy userpatches to build folder"
         shell: bash
         run: |
-          rsync -av YesPlayMusic/. ./app    
+          rsync -av yesplaymusic/. ./app    
           
       - name: 构建并推送 Docker 镜像
         uses: docker/build-push-action@v7
