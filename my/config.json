@@ -54,10 +54,15 @@
       "detail": "https://www.moduzy.net"
     },
 
-    "bfzy": {
-      "name": "🎬暴风资源",
-      "api": "https://bfzyapi.com/api.php/provide/vod",
-      "detail": "https://bfzy.tv"
+       {
+      "key": "海豚",
+      "name": "海豚资源",
+      "type": 1,
+      "api": "https://hhzyapi.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "categories": []
     },
     "zuid": {
       "name": "🎬最大资源",
