@@ -12,16 +12,23 @@
       "is_adult": false
     },
 
-      "kgzy2": {
-      "name": "聚合资源2",
-      "api": "https://api.vodfa.com/api/vod",
-      "is_adult": false
-    },
-     
-    "caijidb": {
-      "name": "🎬豆瓣资源",
-      "api": "https://caiji.dbzy5.com/api.php/provide/vod",
-      "detail": "dbzy.tv"
+     {
+      "key":  "巨量",
+      "name": "巨量",
+      "type": 1,
+      "api": "https://api.juliang.live/api/provide/vod/?ac=detail",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1
+    },    
+    {
+      "key": "百度",
+      "name": "百度",
+      "type": 1,
+      "api": "https://api.apibdzy.com/api.php/provide/vod/",
+      "searchable": 1,           
+      "quickSearch": 1,        
+      "categories": []
     },
     
     "lzi": {
