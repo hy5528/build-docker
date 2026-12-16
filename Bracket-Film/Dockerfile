@@ -67,4 +67,4 @@ COPY --from=web-builder /app/.next/static /app/web/.next/static
 
 
 EXPOSE 3000 
-CMD ["-c"]
+CMD ["node", "server.js","./main"]
