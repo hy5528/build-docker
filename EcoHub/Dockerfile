@@ -3,7 +3,7 @@
 # ==========================================
 # 1. 编译 Go 后端服务 (server)
 # ==========================================
-FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS server-builder
+FROM --platform=$BUILDPLATFORM golang:1.26-alpine AS server-builder
 
 ENV GO111MODULE=on \
     CGO_ENABLED=0 \
@@ -54,9 +54,12 @@ ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     TZ=Asia/Shanghai \
     PORT=8080 \
+    SERVER_PORT=8080 \
+    WEB_PORT=3000 \
     API_URL=http://127.0.0.1:8080
 
-RUN apk add --no-cache ca-certificates tzdata 
+# tini 作为 PID 1，负责把 docker stop 发来的信号转发给入口脚本并回收僵尸进程
+RUN apk add --no-cache ca-certificates tzdata tini
 
 WORKDIR /app
 
@@ -68,7 +71,10 @@ COPY --from=web-builder /app/public /app/web/public
 COPY --from=web-builder /app/.next/standalone /app/web/
 COPY --from=web-builder /app/.next/static /app/web/.next/static
 
+# 入口脚本：在同一容器内同时托管 server 与 web（替代 supervisord）
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
 EXPOSE 3000 8080
 
-CMD ["-c"]
+ENTRYPOINT ["/sbin/tini", "--", "/usr/local/bin/docker-entrypoint.sh"]
