@@ -1,5 +1,6 @@
 # maccms-parser
-- 一個通用的 MacCMS 解析 / 播放網頁工具
+- 一個通用的 MacCMS 解析 / 播放網頁工具。
+- 蘋果CMS (MacCMS v10) 影片聚合網頁版 — 多站搜尋、內建播放器、會員帳號、歷史/收藏跨裝置同步;Docker 一行自架。
 - http://你的IP:5900
 
 amd64,arm64
