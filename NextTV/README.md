@@ -1,7 +1,7 @@
 # NextTV
-使用 Next.JS 重构LibreTV。
-
-http://你的IP:5500
+- 一个功能丰富的视频流媒体应用，支持多源搜索、智能播放、弹幕互动和历史记录管理。
+- 使用 Next.JS 重构LibreTV。
+- http://你的IP:5500
 
 ```text
 services:
