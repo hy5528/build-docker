@@ -52,7 +52,7 @@ ENV NODE_ENV=production \
     LISTENER_PORT=8080 \
     HOSTNAME="0.0.0.0"
 
-RUN apk add --no-cache ca-certificates tzdata supervisor
+RUN apk add --no-cache ca-certificates tzdata
 
 WORKDIR /app
 
