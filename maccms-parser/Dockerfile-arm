@@ -1,69 +1,55 @@
-# 阶段 1: 构建依赖安装与编译
-FROM python:3.11-alpine AS builder
+# 使用官方 Python 映像檔作為基礎
+FROM python:3.11-alpine
 
-# 安装编译所需的系统依赖
+# 设置环境变量，防止 Python 生成 .pyc 文件，并缓冲输出
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+# 安装 ARMv7 架构下编译 C/C++ 扩展必需的系统依赖
+# 注意：如果不需要 curl，建议移除以减小体积
 RUN apk add --no-cache \
     build-base \
     libffi-dev \
-    linux-headers
+    linux-headers \
+    curl
 
+# 設定工作目錄
 WORKDIR /app
 
-# 升级构建工具链
+# 升级基础构建工具链
 RUN pip install --no-cache-dir --upgrade pip setuptools wheel
 
-# 复制依赖并安装 (利用缓存层)
+# 複製依賴檔案並安裝
+# 利用缓存：只有当 requirements.txt 变化时才重新安装依赖
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 阶段 2: 运行时环境
-FROM python:3.11-alpine
-
-# 设置环境变量
-ENV PYTHONUNBUFFERED=1 \
-    PYTHONDONTWRITEBYTECODE=1
-
-# 安装运行时必需的系统依赖 (不含 build-base)
-RUN apk add --no-cache \
-    libffi \
-    openssl \
-    curl \
-    tzdata  # 如果需要时区支持
-
-# 创建非 root 用户
+# 創建非 root 用戶以提高安全性
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 
-WORKDIR /app
-
-# 从 builder 阶段复制已安装的 Python 包
-COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
-COPY --from=builder /usr/local/bin /usr/local/bin
-
-# 复制项目代码
+# 複製專案所有檔案到工作目錄
 COPY . .
 
 # 更改文件所有权
 RUN chown -R appuser:appgroup /app
 
-# 声明数据卷
-VOLUME /app/data
-
-# 暴露端口
-EXPOSE 5000
-
-# 健康检查 (假设有一个 /health 端点)
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:5000/health || exit 1
-
-# 切换到非 root 用户
+# 切換到非 root 用戶
 USER appuser
 
-# 启动 Gunicorn
-# 注意：对于 ARMv7，如果并发要求高，建议测试 gevent 或增加 workers
+# 宣告資料 Volume
+VOLUME /app/data
+
+# 宣告容器對外的連接埠
+EXPOSE 5000
+
+# 添加健康检查（假设有一个 /health 端点）
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost:5000/health || exit 1
+
+# 啟動應用
 CMD ["gunicorn", \
      "--worker-class", "sync", \
      "--workers", "2", \
-     "--threads", "2", \
      "--timeout", "120", \
      "--graceful-timeout", "25", \
      "--max-requests", "800", \
