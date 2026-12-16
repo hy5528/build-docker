@@ -86,6 +86,14 @@ export const DEFAULT_VIDEO_SOURCES = [
   },
   {
     id: "10",
+    name: "非凡",
+    key: "ffzy",
+    url: "http://api.ffzyapi.com/api.php/provide/vod/from/ffm3u8",
+    enabled: true,
+    type: "video",
+  },
+  {
+    id: "11",
     name: "鸭鸭",
     key: "yyzy",
     url: "https://cj.yayazy.net/api.php/provide/vod",
