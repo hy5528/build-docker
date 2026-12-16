@@ -21,7 +21,7 @@ COPY pyproject.toml /app/pyproject.toml
 
 EXPOSE 19527
 
-HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:19527/api/version', timeout=2)"
+HEALTHCHECK --interval=10s --timeout=6s --start-period=30s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:19527/api/version', timeout=6)"
 
 CMD ["python", "-c", "from src.server import create_app; create_app().run(host='0.0.0.0', port=19527, threaded=True, use_reloader=False)"]
