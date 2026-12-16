@@ -56,7 +56,7 @@ ENV NODE_ENV=production \
     PORT=8080 \
     API_URL=http://127.0.0.1:8080
 
-RUN apk add --no-cache ca-certificates tzdata supervisor
+RUN apk add --no-cache ca-certificates tzdata 
 
 WORKDIR /app
 
@@ -68,9 +68,7 @@ COPY --from=web-builder /app/public /app/web/public
 COPY --from=web-builder /app/.next/standalone /app/web/
 COPY --from=web-builder /app/.next/static /app/web/.next/static
 
-# Supervisord 进程配置
-COPY supervisord.conf /etc/supervisord.conf
 
 EXPOSE 3000 8080
 
-CMD ["/usr/bin/supervisord", "-c", "/etc/supervisord.conf"]
+CMD ["-c"]
