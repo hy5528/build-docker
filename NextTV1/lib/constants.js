@@ -103,4 +103,26 @@ export const DEFAULT_VIDEO_SOURCES = [
 ];
 
 // 弹幕默认关闭：不预置任何弹幕源，用户需在设置中显式添加并启用
-export const DEFAULT_DANMAKU_SOURCES = [];
+export const DEFAULT_DANMAKU_SOURCES = [
+  {
+    id: "dm_paejay",
+    name: "公益弹幕源 1 (Paejay)",
+    url: "https://paejay-danmu-api.hf.space/87654321",
+    enabled: true,
+    type: "danmaku",
+  },
+  {
+    id: "dm_xiaosutang",
+    name: "公益弹幕源 2 (Xiaosutang)",
+    url: "https://xiaosutang-danmu-api.hf.space/87654321",
+    enabled: true,
+    type: "danmaku",
+  },
+  {
+    id: "dm_handsome923",
+    name: "公益弹幕源 3 (Handsome923)",
+    url: "https://handsome923-danmu-api.hf.space/87654321",
+    enabled: true,
+    type: "danmaku",
+  },
+];
