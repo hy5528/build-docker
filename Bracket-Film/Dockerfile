@@ -67,4 +67,4 @@ COPY --from=web-builder /app/.next/static /app/web/.next/static
 
 
 EXPOSE 3000 
-CMD ["/usr/bin/supervisord", "-c", "/etc/supervisord.conf"]
+CMD ["/usr/bin/supervisord", "-c"]
