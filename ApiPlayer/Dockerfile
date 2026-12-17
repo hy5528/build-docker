@@ -1,5 +1,5 @@
 FROM --platform=$BUILDPLATFORM node:22-alpine
-RUN apk add --no-cache python3 make g++
+RUN apk add --no-cache python3 
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=8080
