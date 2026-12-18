@@ -2,7 +2,7 @@ services:
   ouonnkitv:
     image: ghcr.io/hy5528/ouonnkitv66:latest
     ports:
-      - '3000:80'
+      - '3209:80'
     environment:
       # 服务端持久化（可选）：两者均配置才启用；数据落 /data 卷
       ADMIN_PASSWORD_HASH: ww123456
