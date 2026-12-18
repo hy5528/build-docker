@@ -1,0 +1,38 @@
+services:
+  ouonnkitv:
+    image: ghcr.io/hy5528/ouonnkitv66:latest
+    ports:
+      - '3000:80'
+    environment:
+      # 服务端持久化（可选）：两者均配置才启用；数据落 /data 卷
+      ADMIN_PASSWORD_HASH: ww123456
+      SESSION_SECRET: ${SESSION_SECRET:-}
+    restart: unless-stopped
+    container_name: ouonnkitv-dev
+    volumes:
+      - ouonnkitv-data:/data
+
+    # 日志轮转
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
+    # 资源限制
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '1.0'
+
+    # 健康检查
+    healthcheck:
+      test: ['CMD', 'wget', '--quiet', '--tries=1', '--spider', 'http://localhost:80']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  ouonnkitv-data:
