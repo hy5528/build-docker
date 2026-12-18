@@ -48,8 +48,6 @@ LABEL org.opencontainers.image.source="https://github.com/Ouonnki/OuonnkiTV"
 
 # 自托管默认禁用分析；docker run/compose 可显式设为 false 覆盖
 ENV OKI_DISABLE_ANALYTICS=true
-ENV OKI_INITIAL_VIDEO_SOURCES=https://github.com/hy5528/build-docker/blob/main/OuonnkiTV/ouonnki-tv-config.json
-ENV SESSION_SECRET=6014ac793e43b59f8b10d77bd3c25656
 
 # 安装 nginx 和 supervisor，并清理缓存
 RUN apk add --no-cache nginx supervisor && \
