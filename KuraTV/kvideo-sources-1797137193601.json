@@ -1,0 +1,26 @@
+[
+  {
+    "name": "聚合资源",
+    "url": "https://vod.7na7.com/"
+  },
+  {
+    "name": "最大资源",
+    "url": "https://api.zuidapi.com/api.php/provide/vod"
+  },
+  {
+    "name": "量子资源",
+    "url": "https://lzzyapi.com/api.php/provide/vod"
+  },
+  {
+    "name": "金鹰资源",
+    "url": "https://jinyingzy.com/api.php/provide/vod"
+  },
+  {
+    "name": "360资源",
+    "url": "https://360zyzz.com/api.php/provide/vod"
+  },
+  {
+    "name": "非凡资源",
+    "url": "http://api.ffzyapi.com/api.php/provide/vod/from/ffm3u8"
+  }
+]
