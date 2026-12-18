@@ -1,141 +1,42 @@
-{
-  "settings": {
-    "network": {
-      "defaultTimeout": 3000,
-      "defaultRetry": 3,
-      "concurrencyLimit": 3,
-      "isProxyEnabled": true,
-      "proxyUrl": "/proxy?url="
-    },
-    "search": {
-      "isSearchHistoryEnabled": true,
-      "isSearchHistoryVisible": true,
-      "maxSearchHistoryCount": 20
-    },
-    "playback": {
-      "isViewingHistoryEnabled": true,
-      "isViewingHistoryVisible": true,
-      "isAutoPlayEnabled": false,
-      "isAutoSourceSwitchEnabled": false,
-      "defaultEpisodeOrder": "asc",
-      "defaultVolume": 0.7,
-      "playerThemeColor": "#ef4444",
-      "maxViewingHistoryCount": 50,
-      "tmdbMatchCacheTTLHours": 24,
-      "isLoopEnabled": false,
-      "isPipEnabled": true,
-      "isAutoMiniEnabled": true,
-      "isScreenshotEnabled": true,
-      "isMobileGestureEnabled": true,
-      "longPressPlaybackRate": 2,
-      "isFullscreenProgressHidden": false
-    },
-    "system": {
-      "tmdbEnabled": false,
-      "isUpdateLogEnabled": false,
-      "isScrollChromeAnimationEnabled": false,
-      "tmdbApiBaseUrl": "https://api.themoviedb.org/3",
-      "tmdbImageBaseUrl": "https://image.tmdb.org/t/p/",
-      "tmdbLanguage": "zh-CN",
-      "tmdbImageQuality": "medium"
-    }
+[
+  {
+    "name": "聚合资源",
+    "url": "https://vod.7na7.com/"
   },
-  "videoSources": [
-    {
-      "id": "c7617f58-b8c0-4fdd-b2ba-b70f5d311473",
-      "name": "聚合资源",
-      "url": "https://vod.7na7.com/",
-      "detailUrl": "https://vod.7na7.com/",
-      "isEnabled": true,
-      "timeout": 3000,
-      "retry": 3,
-      "updatedAt": "2026-12-18T02:46:56.276Z"
-    },
-    {
-      "id": "40e78c80-4ee2-40d7-a100-d550e87ff74d",
-      "name": "光速资源",
-      "url": "https://api.guangsuapi.com/api.php/provide/vod/josn",
-      "detailUrl": "https://api.guangsuapi.com/api.php/provide/vod/josn",
-      "isEnabled": true,
-      "timeout": 3000,
-      "retry": 3,
-      "updatedAt": "2026-12-18T02:46:56.276Z"
-    },
-    {
-      "id": "d3c0ffd4-308a-4ba9-9dc2-bc41b301be9b",
-      "name": "厂长资源",
-      "url": "https://api.changzhang.tv/api.php/provide/vod",
-      "detailUrl": "https://api.changzhang.tv/api.php/provide/vod",
-      "isEnabled": true,
-      "timeout": 3000,
-      "retry": 3,
-      "updatedAt": "2026-12-18T02:46:56.276Z"
-    },
-    {
-      "id": "c810c997-5c44-49dd-8b4c-7827713ed7ed",
-      "name": "最大资源",
-      "url": "https://api.zuidapi.com/api.php/provide/vod",
-      "detailUrl": "https://api.zuidapi.com/api.php/provide/vod",
-      "isEnabled": true,
-      "timeout": 3000,
-      "retry": 3,
-      "updatedAt": "2026-12-18T02:46:56.276Z"
-    },
-    {
-      "id": "e66b704d-25ac-4b9d-b518-023de575b930",
-      "name": "量子资源",
-      "url": "https://lzzyapi.com/api.php/provide/vod",
-      "detailUrl": "https://lzzyapi.com/api.php/provide/vod",
-      "isEnabled": true,
-      "timeout": 3000,
-      "retry": 3,
-      "updatedAt": "2026-12-18T02:46:56.276Z"
-    },
-    {
-      "id": "906b16b6-071e-4174-8070-6cc16e05e771",
-      "name": "金鹰资源",
-      "url": "https://jinyingzy.com/api.php/provide/vod",
-      "detailUrl": "https://jinyingzy.com/api.php/provide/vod",
-      "isEnabled": true,
-      "timeout": 3000,
-      "retry": 3,
-      "updatedAt": "2026-12-18T02:46:56.276Z"
-    },
-    {
-      "id": "85ea8041-25ad-4234-a19b-dda3a0e88c60",
-      "name": "360资源",
-      "url": "https://360zyzz.com/api.php/provide/vod",
-      "detailUrl": "https://360zyzz.com/api.php/provide/vod",
-      "isEnabled": true,
-      "timeout": 3000,
-      "retry": 3,
-      "updatedAt": "2026-12-18T02:46:56.276Z"
-    },
-    {
-      "id": "70024484-04ff-4d5a-965b-80d375216eee",
-      "name": "OK资源",
-      "url": "https://api.okzyw.net/api.php/provide/vod",
-      "detailUrl": "https://api.okzyw.net/api.php/provide/vod",
-      "isEnabled": true,
-      "timeout": 3000,
-      "retry": 3,
-      "updatedAt": "2026-12-18T02:46:56.276Z"
-    },
-    {
-      "id": "145656c5-fd60-4ee6-891a-ac95387f0bca",
-      "name": "非凡资源",
-      "url": "http://api.ffzyapi.com/api.php/provide/vod/from/ffm3u8",
-      "detailUrl": "http://api.ffzyapi.com/api.php/provide/vod/from/ffm3u8",
-      "isEnabled": true,
-      "timeout": 3000,
-      "retry": 3,
-      "updatedAt": "2026-12-18T02:46:56.276Z"
-    }
-  ],
-  "subscriptions": [],
-  "adFilteringEnabled": true,
-  "meta": {
-    "version": "4.0",
-    "exportDate": "2026-12-18T09:37:14.729Z"
+  {
+    "name": "最大资源",
+    "url": "https://api.zuidapi.com/api.php/provide/vod"
+  },
+  {
+    "name": "量子资源",
+    "url": "https://lzzyapi.com/api.php/provide/vod"
+  },
+  {
+    "name": "金鹰资源",
+    "url": "https://jinyingzy.com/api.php/provide/vod"
+  },
+  {
+    "name": "360资源",
+    "url": "https://360zyzz.com/api.php/provide/vod"
+  },
+  {
+    "name": "非凡资源",
+    "url": "http://api.ffzyapi.com/api.php/provide/vod"
+  },
+  {
+    "name": "厂长资源",
+    "url": "https://api.changzhang.tv/api.php/provide/vod/"
+  },
+  {
+    "name": "鸭鸭资源",
+    "url": "https://cj.yayazy.net/api.php/provide/vod"
+  },
+  {
+    "name": "光速资源",
+    "url": "https://api.guangsuapi.com/api.php/provide/vod"
+  },
+  {
+    "name": "如意资源",
+    "url": "http://api.ffzyapi.com/api.php/provide/vod"
   }
-}
+]
