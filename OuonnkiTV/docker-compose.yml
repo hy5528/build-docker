@@ -4,8 +4,6 @@ services:
     ports:
       - '3209:80'
     environment:
-      OKI_INITIAL_VIDEO_SOURCES: https://github.com/hy5528/build-docker/blob/main/OuonnkiTV/ouonnki-tv-config.json
-      # 服务端持久化（可选）：两者均配置才启用；数据落 /data 卷
       SESSION_SECRET: 6014ac793e43b59f8b10d77bd3c25656
     restart: unless-stopped
     container_name: ouonnkitv-dev
