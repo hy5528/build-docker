@@ -1,5 +1,5 @@
 # 第一阶段：构建阶段
-FROM --platform=$BUILDPLATFORM golang:1.21-alpine AS builder
+FROM --platform=$BUILDPLATFORM golang:1.25-alpine AS builder
 
 # 设置工作目录
 WORKDIR /go/src/github.com/flipped-aurora/gin-vue-admin/server
