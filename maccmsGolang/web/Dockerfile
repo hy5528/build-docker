@@ -2,10 +2,12 @@
 # ENV DOCKER_BUILDKIT=1
 
 FROM node:20-alpine AS base
+RUN apk add --no-cache python3 make g++
+
 
 # Alpine 中 pnpm/corepack 可能需要额外配置，但 node:20-alpine 通常已包含 corepack
 # 设置 pnpm 存储路径
-ENV PNPM_HOME="/pnpm"
+ENV PNPM_HOME="/npm"
 ENV PATH="$PNPM_HOME:$PATH"
 
 # 确保 corepack 可用
