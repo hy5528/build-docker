@@ -41,7 +41,7 @@ FROM nginx:alpine
 # 拷贝自定义 Nginx 配置
 # 假设本地项目根目录下有 nginx/conf.d/my.conf
 # 如果配置文件在源码中，也可以从 build 阶段拷贝，但直接 COPY 更清晰
-COPY ./nginx/conf.d/my.conf /etc/nginx/conf.d/my.conf
+COPY --from=base  /app/.docker-compose/nginx/conf.d/my.conf /etc/nginx/conf.d/my.conf
 
 # 从 build 阶段拷贝构建产物
 # 注意：这里假设构建输出目录是 /app/dist
