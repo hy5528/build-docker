@@ -48,7 +48,7 @@ services:
     # 建议为 server 也添加 healthcheck，以便 web 可以依赖其健康状态
 
   mysql:
-    image: dpvduncan/mariadb:latest
+    image: ghcr.io/hy5528/mariadb:latest
     container_name: gva-mysql
     command: mysqld --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     restart: always
