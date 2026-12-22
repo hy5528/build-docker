@@ -21,7 +21,6 @@ WORKDIR /app
 COPY package.json ./
 
 # 安装所有依赖（构建需要 devDependencies）
-# --mount=type=cache 用于加速 pnpm store，id=pnpm 确保跨阶段共享缓存
 RUN --mount=type=cache,id=npm,target=/npm/store \
     npm install 
 
