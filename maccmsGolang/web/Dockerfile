@@ -4,7 +4,7 @@
 
 FROM node:20-slim AS base
 ENV NPM_HOME="/npm"
-ENV PATH="$PNPM_HOME:$PATH"
+ENV PATH="$NPM_HOME:$PATH"
 RUN corepack enable
 COPY . /app
 WORKDIR /app
