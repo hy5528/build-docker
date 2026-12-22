@@ -1,7 +1,7 @@
 # 启用 BuildKit 以获得更好的缓存支持
 # ENV DOCKER_BUILDKIT=1
 
-FROM node:20-alpine AS base
+FROM --platform=$BUILDPLATFORM node:20-alpine AS base
 RUN apk add --no-cache python3 make g++
 
 
