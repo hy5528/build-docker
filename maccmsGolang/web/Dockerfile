@@ -2,7 +2,7 @@
 # variables:
 #     DOCKER_BUILDKIT: 1
 
-FROM node:20-slim AS base
+FROM --platform=$BUILDPLATFORM node:22-slim AS base
 ENV NPM_HOME="/npm"
 ENV PATH="$NPM_HOME:$PATH"
 RUN corepack enable
