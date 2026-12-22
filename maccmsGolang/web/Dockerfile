@@ -20,7 +20,9 @@ COPY package.json ./
 
 # 使用 npm install 并启用缓存挂载
 RUN --mount=type=cache,target=/root/.npm \
+    npm config set registry https://registry.npmjs.org/ && \
     npm install
+
 
 # 2. 构建阶段
 # 复制源代码
