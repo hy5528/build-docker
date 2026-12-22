@@ -52,12 +52,12 @@ jobs:
             type=raw,value=latest
       - name: Clone Overleaf Gitlab Repo
         run: |
-          git clone https://github.com/hy5528/Bracket-Film.git app
+          git clone --recurse-submodules https://github.com/andrewji8/GoFilm-Python.git app
 
       - name: "Copy userpatches to build folder"
         shell: bash
         run: |
-          rsync -av GoFilm/. ./app    
+          rsync -av GoFilm/. ./app  
           
       - name: 构建并推送 Docker 镜像
         uses: docker/build-push-action@v7
