@@ -1,4 +1,4 @@
-name: Build ManboTv-api Docker images
+name: Build maccmsGolang-server Docker images
 
 on:
   workflow_dispatch:
@@ -47,17 +47,17 @@ jobs:
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ${{ env.REGISTRY }}/${{ github.actor }}/ManboTv-api66
+          images: ${{ env.REGISTRY }}/${{ github.actor }}/maccms-server66
           tags: |
             type=raw,value=latest
       - name: Clone Overleaf Gitlab Repo
         run: |
-          git clone --recurse-submodules https://github.com/JoyMod/ManboTv.git app
+          git clone --recurse-submodules https://github.com/luiscms2026/maccmsGolang.git app
 
       - name: "Copy userpatches to build folder"
         shell: bash
         run: |
-          rsync -av ManboTv/. ./app    
+          rsync -av maccmsGolang/. ./app    
           
       - name: 构建并推送 Docker 镜像
         uses: docker/build-push-action@v7
