@@ -11,11 +11,11 @@ WORKDIR /app
 
 
 FROM base AS prod-deps
-RUN --mount=type=cache,id=npm,target=/npm/store pnpm install --prod
+RUN --mount=type=cache,id=npm,target=/npm/store npm install --prod
 
 FROM base AS build
 COPY --from=prod-deps /app/node_modules /app/node_modules
-RUN --mount=type=cache,id=npm,target=/npm/store pnpm install && npm run build
+RUN --mount=type=cache,id=npm,target=/npm/store npm install && npm run build
 
 
 FROM nginx:alpine
