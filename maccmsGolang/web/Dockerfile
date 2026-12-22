@@ -20,15 +20,15 @@ COPY package.json ./
 
 # 安装所有依赖（构建需要 devDependencies）
 # --mount=type=cache 用于加速 pnpm store，id=pnpm 确保跨阶段共享缓存
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
-    pnpm install --frozen-lockfile
+RUN --mount=type=cache,id=pnpm,target=/npm/store \
+    npm install --frozen-lockfile
 
 # 2. 构建阶段
 # 复制源代码
 COPY . .
 
 # 执行构建
-RUN pnpm run build
+RUN npm run build
 
 # 3. 生产阶段
 FROM nginx:alpine
