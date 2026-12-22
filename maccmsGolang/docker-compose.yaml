@@ -1,0 +1,92 @@
+version: "3"
+
+networks:
+  network:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: '177.7.0.0/16'
+          gateway: '177.7.0.1'  # 显式声明网关，避免歧义
+
+volumes:
+  mysql:
+  redis:
+
+services:
+  web:
+    image: ghcr.io/hy5528/maccms-web66:latest
+    container_name: gva-web
+    restart: always
+    ports:
+      - '8080:8080'
+    depends_on:
+      server:
+        condition: service_started  # web 依赖 server 启动即可，或改为 service_healthy 如果 server 有健康检查
+    networks:
+      network:
+        ipv4_address: 177.7.0.11
+    # 注意：原配置中的 command 覆盖了镜像默认的 CMD，确保 nginx-debug 存在且需要调试模式
+    # 生产环境建议移除 command 或使用标准的 nginx 命令
+
+  server:
+    image: ghcr.io/hy5528/maccms-server66:latest
+    container_name: gva-server
+    restart: always
+    ports:
+      - '8888:8888'
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # links 已废弃，Docker 网络中服务名即可互相解析，无需 links
+    # links:
+    #   - mysql
+    #   - redis
+    networks:
+      network:
+        ipv4_address: 177.7.0.12
+    # 建议为 server 也添加 healthcheck，以便 web 可以依赖其健康状态
+
+  mysql:
+    image: dpvduncan/mariadb:latest
+    container_name: gva-mysql
+    command: mysqld --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    restart: always
+    ports:
+      - "13306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: 'Aa@6447985' # 建议设置 root 密码，即使应用不使用
+      MYSQL_DATABASE: 'qmPlus'
+      MYSQL_USER: 'gva'
+      MYSQL_PASSWORD: 'Aa@6447985'
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "gva", "-pAa@6447985"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s # 给数据库一些启动时间，避免立即开始健康检查失败
+    volumes:
+      - mysql:/var/lib/mysql
+    networks:
+      network:
+        ipv4_address: 177.7.0.13
+
+  redis:
+    image: ghcr.io/hy5528/redis:alpine
+    container_name: gva-redis
+    restart: always
+    ports:
+      - '16379:6379'
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep PONG || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    volumes:
+      - redis:/data
+    networks:
+      network:
+        ipv4_address: 177.7.0.14
