@@ -1,4 +1,4 @@
-name: Build EcoHub2 Docker images
+name: Build daoyingtv-api Docker images
 
 on:
   workflow_dispatch:
@@ -47,7 +47,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ${{ env.REGISTRY }}/${{ github.actor }}/ecohub2
+          images: ${{ env.REGISTRY }}/${{ github.actor }}/daoyingtv-api2
           tags: |
             type=raw,value=latest
       - name: Clone Overleaf Gitlab Repo
