@@ -5,9 +5,7 @@
 name: Close inactive issues
 
 on:
-  # 定时触发：每天 01:30 (UTC) 运行一次，可按需修改 cron
-  schedule:
-    - cron: "30 1 * * *"
+ 
   # 允许在 Actions 页面手动运行一次
   workflow_dispatch:
 
