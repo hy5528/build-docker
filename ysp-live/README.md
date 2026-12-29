@@ -13,6 +13,7 @@ services:
       - ${YSP_DNS:-192.168.2.90}
       - 223.5.5.5
       - 119.29.29.29
+      - 202.103.225.68
     volumes:
       - ./data:/app/data
     environment:
