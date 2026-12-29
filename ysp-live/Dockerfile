@@ -1,4 +1,4 @@
-ARG python:3.12-alpine
+ARG PYTHON_BASE=python:3.12-alpine
 FROM ${PYTHON_BASE}
 ENV TZ=Asia/Shanghai \
     PYTHONUNBUFFERED=1 \
