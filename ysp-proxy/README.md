@@ -4,12 +4,12 @@ ysp-proxy
 - 网页总控台：自带「全身体检」排查网络、代理、各源状态、EPG 与台标；支持网页热改配置、分组排序、隐藏频道与逐频道代理/直连分流。
 - 自动更新提示：控制台右上角版本按钮支持检查最新版本与分类更新日志（Docker 与原生自动识别对应升级方式，也可通过环境变量关闭）。
 - Docker 部署
-- 把下面命令里的 192.168.1.100 改成你这台设备自己的局域网 IP，直接执行：
+- 把下面命令里的 192.168.2.205 改成你这台设备自己的局域网 IP，直接执行：
 ```text
 docker run -d --name ysp-proxy --restart unless-stopped \
   -p 8090:8090 \
   -e TZ=Asia/Shanghai \
-  -e YSP_PUBLIC_BASE_URL=http://192.168.1.100:8090 \
+  -e YSP_PUBLIC_BASE_URL=http://192.168.2.205:8090 \
   -v ysp-proxy-data:/opt/ysp-proxy/data \
   ghcr.io/hy5528/ysp-proxy66:latest
 ```
