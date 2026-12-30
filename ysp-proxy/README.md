@@ -34,4 +34,9 @@ services:
 volumes:
   ysp-proxy-data:
 ```
-- 
+-  浏览器打开：http://你的设备IP:8090  （进入聚合直播总控台）
+-  播放器填入付费地址：
+   - M3U 列表：http://你的设备IP:8090/yuanzl77
+   - TXT 列表：http://你的设备IP:8090/yuanzl77.txt
+   - EPG 节目单：http://你的设备IP:8090/epg.xml.gz
+-  点击页面右上角版本号（如 v2.0.0）可查看更新日志或手动检查更新。
