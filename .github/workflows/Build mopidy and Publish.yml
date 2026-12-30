@@ -12,7 +12,7 @@ on:
         - 'mopidy'
         - 'SolarPanel'
         - 'simple-cors'
-        - 'ysp-live'
+        - 'ysp-proxy'
   
 env:
   REGISTRY: ghcr.io
