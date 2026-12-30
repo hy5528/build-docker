@@ -13,7 +13,7 @@ docker run -d --name ysp-proxy --restart unless-stopped \
   -v ysp-proxy-data:/opt/ysp-proxy/data \
   ghcr.io/hy5528/ysp-proxy66:latest
 ```
-- 如果用 Docker Compose，新建 docker-compose.yml：
+- 如果用 Docker Compose，新建 docker-compose.yml,目录下执行命令 docker-compose up -d
 ```text
 services:
   ysp-proxy:
