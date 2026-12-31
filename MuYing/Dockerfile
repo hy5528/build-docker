@@ -1,50 +1,52 @@
-# 阶段 1: 依赖安装与构建
+# syntax=docker/dockerfile:1.7
+
+########################################
+# 阶段 1：安装依赖（单独成层，依赖不变则命中缓存）
+########################################
+FROM --platform=$BUILDPLATFORM node:20-alpine AS deps
+WORKDIR /app
+# 部分原生依赖（sharp 等）在 musl 下需要 glibc 兼容层，用不到可删掉这行
+RUN apk add --no-cache libc6-compat
+COPY package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci --no-audit --no-fund
+
+########################################
+# 阶段 2：构建
+########################################
 FROM --platform=$BUILDPLATFORM node:20-alpine AS builder
-
 WORKDIR /app
-
-# 复制 package.json 和 lock 文件
-COPY package*.json ./
-
-# 安装所有依赖（包括 devDependencies，因为构建时需要）
-RUN npm ci
-
-# 复制所有源代码
+COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-
-# 执行生产构建
+ENV NEXT_TELEMETRY_DISABLED=1
+# 需要内联进前端的变量在此注入，不要依赖被 .dockerignore 排除的 .env 文件
+# ARG NEXT_PUBLIC_API_BASE
+# ENV NEXT_PUBLIC_API_BASE=$NEXT_PUBLIC_API_BASE
 RUN npm run build
+# 兜底：源码没有 public 目录时也建一个空目录，避免下阶段 COPY 失败
+RUN mkdir -p public
 
-# 阶段 2: 生产环境运行
+########################################
+# 阶段 3：运行（目标平台，最小镜像）
+########################################
 FROM node:20-alpine AS runner
-
 WORKDIR /app
 
-# 设置环境变量
-ENV NODE_ENV production
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    PORT=3000 \
+    HOSTNAME=0.0.0.0
 
-# 创建 nextjs 用户以提高安全性（可选，但推荐）
-# RUN addgroup --system --gid 1001 nodejs
-# RUN adduser --system --uid 1001 nextjs
+# 非 root 用户
+RUN addgroup -S -g 1001 nodejs && adduser -S -u 1001 -G nodejs nextjs
 
-# 复制必要的文件从 builder 阶段
-# 1. 复制 public 目录（静态资源）
-COPY --from=builder /app/public ./public
+# standalone 产物已自带裁剪后的 server.js 与其所需依赖
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 
-# 2. 复制 .next 目录（包含构建后的页面、静态文件等）
-COPY --from=builder /app/.next ./.next
-
-# 3. 复制 node_modules（生产环境依赖）
-# 注意：这里只复制生产依赖，以减小镜像体积
-COPY --from=builder /app/node_modules ./node_modules
-
-# 4. 复制 package.json (用于启动脚本)
-COPY --from=builder /app/package.json ./package.json
-
-# 暴露端口
+USER nextjs
 EXPOSE 3000
 
-# 启动命令
-# 使用 npm start 或者直接调用 next start
-# 建议监听 0.0.0.0 以便 Docker 外部访问
-CMD ["npm", "start"]
+
+CMD ["node", "server.js"]
