@@ -1,14 +1,12 @@
 # 阶段 1: 依赖安装与构建
 FROM node:20-alpine AS builder
 
-# 设置工作目录
 WORKDIR /app
 
-# 复制 package.json 和 package-lock.json (或 yarn.lock/pnpm-lock.yaml)
-# 这样做可以利用 Docker 缓存层，如果依赖没变，就不会重新 npm install
+# 复制 package.json 和 lock 文件
 COPY package*.json ./
 
-# 安装依赖
+# 安装所有依赖（包括 devDependencies，因为构建时需要）
 RUN npm ci
 
 # 复制所有源代码
@@ -22,24 +20,31 @@ FROM node:20-alpine AS runner
 
 WORKDIR /app
 
-# 设置环境变量，确保 Next.js 以生产模式运行
+# 设置环境变量
 ENV NODE_ENV production
 
-# 如果需要允许内网代理，可以在这里默认设置，或者在运行时通过 -e 传入
-# ENV ALLOW_PRIVATE_PROXY 1
+# 创建 nextjs 用户以提高安全性（可选，但推荐）
+# RUN addgroup --system --gid 1001 nodejs
+# RUN adduser --system --uid 1001 nextjs
 
-# 复制构建产物从 builder 阶段
-# .next/standalone 是 Next.js 推荐的生产输出模式（需在 next.config.js 中开启 output: 'standalone'）
-# 如果未开启 standalone，则需要复制 .next, public, node_modules 等
+# 复制必要的文件从 builder 阶段
+# 1. 复制 public 目录（静态资源）
 COPY --from=builder /app/public ./public
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
+
+# 2. 复制 .next 目录（包含构建后的页面、静态文件等）
+COPY --from=builder /app/.next ./.next
+
+# 3. 复制 node_modules（生产环境依赖）
+# 注意：这里只复制生产依赖，以减小镜像体积
+COPY --from=builder /app/node_modules ./node_modules
+
+# 4. 复制 package.json (用于启动脚本)
+COPY --from=builder /app/package.json ./package.json
 
 # 暴露端口
 EXPOSE 3000
 
 # 启动命令
-# 注意：根据要求，建议监听 127.0.0.1，但在 Docker 中通常需要监听 0.0.0.0 以便外部访问
-# 如果配合 Nginx 反向代理（如部署指南所示），Next.js 可以监听 127.0.0.1 或 0.0.0.0
-# 这里使用 0.0.0.0 以确保容器网络可达，Nginx 会处理外部流量转发
-CMD ["node", "server.js"]
+# 使用 npm start 或者直接调用 next start
+# 建议监听 0.0.0.0 以便 Docker 外部访问
+CMD ["npm", "start"]
