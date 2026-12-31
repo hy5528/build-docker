@@ -1,8 +1,9 @@
 {
-    "spider": "https://xiuxiu-pro-new.meitudata.com/posters/f416b8c754c5fd75b8848d0081b4d821.jpg;md5;9d27dfc2e257edd2f1a0f34a115be155",
-	"wallpaper": "https://动态壁纸.饭.eu.org/",
-    "sites": [
- {
+ "spider": "https://raw.liucn.cc/box/fty.jar;md5;3d161697458ecbcd2651a749db761ba1",
+ "wallpaper": "https://raw.liucn.cc/box/img/bg.jpg",
+ "warningText": "国内分类置顶版 2026-12-31 08:40：10 站；标签顺序按国内优先重排（实验版，若某标签为空请改用 best.json）。",
+ "sites": [
+  {
    "key": "b01",
    "name": "极速资源",
    "type": 1,
