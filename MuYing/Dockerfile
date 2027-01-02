@@ -15,6 +15,7 @@ RUN --mount=type=cache,target=/root/.npm \
 # 阶段 2：构建
 ########################################
 FROM --platform=$BUILDPLATFORM node:20-alpine AS builder
+RUN apk add --no-cache python3 make g++
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
